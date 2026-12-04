@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hd Film Mezarlığı - Film Odası</title>
+  <script>
+    if (!localStorage.getItem("aktifKullanici")) {
+      window.location.href = "uyelik.html";
+    }
+  </script>
+</head>
+<body style="background-color: #121212; color: #e0e0e0; font-family: Arial, sans-serif; margin: 0; padding: 0;">
+
+  <header style="background-color: #181818; border-bottom: 2px solid #e50914; padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 28px;">🎞️</span>
+      <span style="color: #e50914; font-size: 26px; font-weight: bold; letter-spacing: 0.5px;">Hd Film Mezarlığı</span>
+      <span style="font-size: 24px;">📼</span>
+    </a>
+
+    <nav style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+      <a href="index.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Ana Sayfa</a>
+      <a href="index.html#filmler" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Filmler</a>
+      <a href="arkadaslar.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Arkadaşlar</a>
+      <a href="film-odasi.html" style="color: #e50914; text-decoration: none; font-weight: bold;">Film Odası</a>
+    </nav>
+  </header>
+
+  <div style="max-width: 1100px; margin: 30px auto; padding: 0 20px;">
+
+    <!-- ODA OLUŞTURMA & SEÇME -->
+    <div style="background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid #2c2c2c; margin-bottom: 22px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+        <div>
+          <h2 style="color: #e50914; margin: 0 0 4px 0;">Film Odası</h2>
+          <span style="color: #999999;">Aktif Hesap: </span>
+          <strong id="aktifKullaniciAdi" style="color: #ffffff;"></strong>
+        </div>
+        <button onclick="cikisYap()" style="padding: 8px 14px; background-color: #2b2b2b; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; cursor: pointer;">Çıkış Yap</button>
+      </div>
+
+      <div id="odaKurmaKutusu" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+        <input type="text" id="yeniOdaAdi" placeholder="Yeni oda adı (ör: Gece Sineması)..." style="flex: 1; min-width: 220px; padding: 10px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+        <button onclick="odaOlustur()" style="padding: 10px 18px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Oda Kur</button>
+      </div>
+
+      <div id="aktifOdaUyari" style="display: none; margin-bottom: 14px; color: #bbbbbb; font-size: 13px;">
+        Şu an bir odadasın. Yeni oda kurmak için önce aktif odadan ayrılmalısın.
+      </div>
+
+      <div>
+        <strong style="display: block; margin-bottom: 8px; color: #cccccc;">Açık Odalar:</strong>
+        <div id="odaListesi" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+      </div>
+    </div>
+
+    <!-- AKTİF ODA ALANI -->
+    <div id="aktifOdaPaneli" style="display: none; gap: 20px; flex-wrap: wrap;">
+
+      <!-- SOL: SİTEDEN FİLM SEÇİMİ & EKRAN -->
+      <div style="flex: 2; min-width: 320px; background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid #2c2c2c;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <h3 id="seciliOdaBaslik" style="color: #e50914; margin: 0;"></h3>
+          <button onclick="odadanAyril()" style="padding: 7px 14px; background-color: #2b2b2b; color: #ff6b6b; border: 1px solid #444444; border-radius: 6px; font-weight: bold; cursor: pointer;">Odadan Ayrıl</button>
+        </div>
+
+        <!-- Sadece Oda Kurucusuna Görünür -->
+        <div id="kurucuFilmSecimAlani" style="display: none; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+          <select id="filmSecimKutusu" style="flex: 1; min-width: 220px; padding: 10px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+            <option value="">-- Siteden Bir Film Seç --</option>
+            <option value="https://pub-a1df7b8194f64d2098d3cb287909d382.r2.dev/hp1tr.mp4|Harry Potter ve Felsefe Taşı|harry potter1.jpg">Harry Potter ve Felsefe Taşı</option>
+            <option value="https://pub-a1df7b8194f64d2098d3cb287909d382.r2.dev/hp2tr.mp4|Harry Potter ve Sırlar Odası|harry potter2_.jpg">Harry Potter ve Sırlar Odası</option>
+            <option value="harry-potter-3.html|Harry Potter ve Azkaban Tutsağı|harry potter3.jpg">Harry Potter ve Azkaban Tutsağı</option>
+            <option value="harry-potter-4.html|Harry Potter ve Ateş Kadehi|harry potter4.jpg">Harry Potter ve Ateş Kadehi</option>
+            <option value="harry-potter-5.html|Harry Potter ve Zümrüdüanka Yoldaşlığı|harry potter5.jpg">Harry Potter ve Zümrüdüanka Yoldaşlığı</option>
+            <option value="harry-potter-6.html|Harry Potter ve Melez Prens|harry potter6.jpg">Harry Potter ve Melez Prens</option>
+            <option value="harry-potter-7.html|Harry Potter ve Ölüm Yadigarları: Bölüm 1|harry potter7.jpg">Harry Potter ve Ölüm Yadigarları: Bölüm 1</option>
+            <option value="harry-potter-8.html|Harry Potter ve Ölüm Yadigarları: Bölüm 2|harry potter8.jpg">Harry Potter ve Ölüm Yadigarları: Bölüm 2</option>
+            <option value="hobbit-1.html|Hobbit: Beklenmedik Yolculuk|hobbit 1.jpeg">Hobbit: Beklenmedik Yolculuk</option>
+            <option value="hobbit-2.html|Hobbit: Smaug'un Çorak Toprakları|hobbit 2.jpeg">Hobbit: Smaug'un Çorak Toprakları</option>
+            <option value="hobbit-3.html|Hobbit: Beş Ordunun Savaşı|hobbit 3.jpg">Hobbit: Beş Ordunun Savaşı</option>
+            <option value="yüzüklerin-efendisi-1.html|Yüzüklerin Efendisi: Yüzük Kardeşliği|yüzüklerin efendisi1.jpg">Yüzüklerin Efendisi: Yüzük Kardeşliği</option>
+            <option value="yüzüklerin-efendisi-2.html|Yüzüklerin Efendisi: İki Kule|yüzüklerinefendisi2.jpg">Yüzüklerin Efendisi: İki Kule</option>
+            <option value="yüzüklerin-efendisi-3.html|Yüzüklerin Efendisi: Kralın Dönüşü|yüzüklerin efendisi3.jpg">Yüzüklerin Efendisi: Kralın Dönüşü</option>
+          </select>
+          <button onclick="filmSecVeYukle()" style="padding: 10px 16px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Filmi Yükle</button>
+        </div>
+
+        <!-- Misafirlere Görünür -->
+        <div id="misafirFilmBilgi" style="display: none; margin-bottom: 14px; padding: 10px 12px; background-color: #121212; border: 1px solid #2c2c2c; border-radius: 6px; color: #aaaaaa; font-size: 13px;"></div>
+
+        <div id="oynaticiKutusu" style="background-color: #0d0d0d; border: 1px solid #2c2c2c; border-radius: 6px; min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 16px;">
+          <span style="color: #777777;">Henüz film seçilmedi.</span>
+        </div>
+      </div>
+
+      <!-- SAĞ: ODA SOHBETİ -->
+      <div style="flex: 1; min-width: 280px; background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid #2c2c2c; display: flex; flex-direction: column;">
+        <h3 style="margin-top: 0; color: #e50914;">Oda Sohbeti</h3>
+
+        <div id="mesajKutusu" style="flex: 1; min-height: 260px; max-height: 360px; overflow-y: auto; background-color: #121212; border: 1px solid #2c2c2c; border-radius: 6px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;"></div>
+
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="mesajInput" placeholder="Mesaj yaz..." style="flex: 1; padding: 10px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+          <button onclick="mesajGonder()" style="padding: 10px 14px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Gönder</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://byfvsddqhcanmvthqels.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_KGdsdUVojFCOtQ-zunJOKg_ZpAP3VlU";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const aktif = (localStorage.getItem("aktifKullanici") || "").trim();
+    document.getElementById("aktifKullaniciAdi").textContent = aktif || "Giriş Yapılmamış";
+
+    const sekmeId = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    const kanalAdi = "hdfilm_sekme_kontrol_" + (aktif || "misafir");
+    const sekmeKanali = new BroadcastChannel(kanalAdi);
+
+    let aktifOdaId = null;
+    let aktifOdaKurucu = null;
+    let mesajKanal = null;
+    let odaKanal = null;
+    let odaKapatmaKontrol = false;
+    let baskaSekmeAktifMi = false;
+    let uzaktanSenkron = false;
+    let sonOdaDurum = { durum: "pause", saniye: 0 };
+
+    sekmeKanali.onmessage = (event) => {
+      if (event.data?.tip === "KIM_VAR" && aktifOdaId) {
+        sekmeKanali.postMessage({ tip: "BEN_AKTIFIM", sekmeId, odaId: aktifOdaId });
+      }
+      if (event.data?.tip === "BEN_AKTIFIM" && event.data?.sekmeId !== sekmeId) {
+        baskaSekmeAktifMi = true;
+      }
+    };
+
+    async function baskaAcikSekmeVarMi() {
+      baskaSekmeAktifMi = false;
+      sekmeKanali.postMessage({ tip: "KIM_VAR", sekmeId });
+      await new Promise((r) => setTimeout(r, 150));
+      return baskaSekmeAktifMi;
+    }
+
+    async function bosOdalariTemizle() {
+      const { data: tumOdalar } = await supabase.from("film_odalari").select("id");
+      const { data: aktifUyeler } = await supabase.from("uyeler").select("aktif_oda_id").not("aktif_oda_id", "is", null);
+
+      const doluOdaIdleri = new Set((aktifUyeler || []).map((u) => Number(u.aktif_oda_id)));
+      for (const oda of (tumOdalar || [])) {
+        if (!doluOdaIdleri.has(Number(oda.id))) {
+          await supabase.from("film_odalari").delete().eq("id", oda.id);
+        }
+      }
+    }
+
+    window.cikisYap = async function () {
+      await odadanAyril(true);
+      localStorage.removeItem("aktifKullanici");
+      window.location.href = "uyelik.html";
+    };
+
+    window.odaOlustur = async function () {
+      if (!aktif) {
+        alert("Önce üyelik sayfasından giriş yapmalısın.");
+        window.location.href = "uyelik.html";
+        return;
+      }
+
+      if (aktifOdaId) {
+        alert("Zaten aktif bir odadasın! Yeni oda kurmak için önce odadan ayrıl.");
+        return;
+      }
+
+      const adInput = document.getElementById("yeniOdaAdi");
+      const odaAdi = adInput.value.trim();
+      if (!odaAdi) {
+        alert("Lütfen bir oda adı gir.");
+        return;
+      }
+
+      if (await baskaAcikSekmeVarMi()) {
+        alert("Bu hesap başka bir açık sekmede zaten bir film odasında!");
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("film_odalari")
+        .insert([{ oda_adi: odaAdi, kurucu_kullanici: aktif, video_durum: "pause", video_saniye: 0 }])
+        .select()
+        .single();
+
+      if (error) {
+        alert("Oda kurulamadı: " + error.message);
+        return;
+      }
+
+      if (data) {
+        adInput.value = "";
+        await odaSec(data);
+        await odalariGetir();
+      }
+    };
+
+    async function odalariGetir() {
+      const liste = document.getElementById("odaListesi");
+      liste.innerHTML = "";
+
+      await bosOdalariTemizle();
+
+      const { data, error } = await supabase
+        .from("film_odalari")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        liste.innerHTML = `<span style='color: #ff6b6b;'>Odalar yüklenemedi: ${error.message}</span>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        liste.innerHTML = "<span style='color: #888888;'>Henüz açık oda yok, yukarıdan bir oda kur.</span>";
+        return;
+      }
+
+      data.forEach((oda) => {
+        const btn = document.createElement("button");
+        btn.textContent = "🎬 " + oda.oda_adi + " (" + oda.kurucu_kullanici + ")";
+        btn.style.padding = "8px 14px";
+        btn.style.borderRadius = "6px";
+        btn.style.border = aktifOdaId === oda.id ? "2px solid #e50914" : "1px solid #333333";
+        btn.style.backgroundColor = "#121212";
+        btn.style.color = "#e0e0e0";
+        btn.style.cursor = "pointer";
+        btn.onclick = () => odaSec(oda);
+        liste.appendChild(btn);
+      });
+    }
+
+    async function videoDurumuGuncelle(durum, saniye) {
+      if (!aktifOdaId || aktifOdaKurucu !== aktif || uzaktanSenkron) return;
+      const yuvarlanmisSaniye = Number(Number(saniye || 0).toFixed(2));
+      sonOdaDurum = { durum, saniye: yuvarlanmisSaniye };
+
+      await supabase
+        .from("film_odalari")
+        .update({ video_durum: durum, video_saniye: yuvarlanmisSaniye })
+        .eq("id", aktifOdaId);
+    }
+
+    window.odadaAtla = async function (farkSaniye) {
+      const vid = document.getElementById("odaVideo");
+      if (!vid) return;
+      const yeniSaniye = Math.max(0, Math.min(vid.duration || Infinity, (vid.currentTime || 0) + farkSaniye));
+      vid.currentTime = yeniSaniye;
+      if (aktifOdaKurucu === aktif) {
+        await videoDurumuGuncelle(vid.paused ? "pause" : "play", yeniSaniye);
+      }
+    };
+
+    function videoOlaylariniBagla(videoEl) {
+      if (!videoEl) return;
+      const kurucuMu = aktifOdaKurucu === aktif;
+
+      if (kurucuMu) {
+        videoEl.addEventListener("play", () => {
+          if (!uzaktanSenkron) {
+            videoDurumuGuncelle("play", videoEl.currentTime);
+          }
+        });
+
+        videoEl.addEventListener("pause", () => {
+          if (!uzaktanSenkron) {
+            videoDurumuGuncelle("pause", videoEl.currentTime);
+          }
+        });
+
+        videoEl.addEventListener("seeked", () => {
+          if (!uzaktanSenkron) {
+            const durum = videoEl.paused ? "pause" : "play";
+            videoDurumuGuncelle(durum, videoEl.currentTime);
+          }
+        });
+      }
+
+      videoEl.addEventListener("loadedmetadata", () => {
+        videoSenkronUygula(sonOdaDurum.durum, sonOdaDurum.saniye);
+      });
+    }
+
+    async function videoSenkronUygula(durum, saniye) {
+      const vid = document.getElementById("odaVideo");
+      if (!vid) return;
+
+      const hedefSaniye = Number(saniye || 0);
+      uzaktanSenkron = true;
+
+      if (Math.abs((vid.currentTime || 0) - hedefSaniye) > 0.6) {
+        vid.currentTime = hedefSaniye;
+      }
+
+      if (durum === "play") {
+        try {
+          await vid.play();
+        } catch (err) {}
+      } else {
+        vid.pause();
+      }
+
+      setTimeout(() => {
+        uzaktanSenkron = false;
+      }, 150);
+    }
+
+    function oynaticiCiz(kayitDegeri, durum = "pause", saniye = 0) {
+      const kutu = document.getElementById("oynaticiKutusu");
+      sonOdaDurum = { durum: durum || "pause", saniye: Number(saniye || 0) };
+
+      if (!kayitDegeri) {
+        const kurucuMu = aktifOdaKurucu === aktif;
+        kutu.innerHTML = kurucuMu
+          ? "<span style='color: #777777;'>Henüz film seçilmedi. Yukarıdaki listeden bir film seç.</span>"
+          : `<span style='color: #777777;'>Oda kurucusu (${aktifOdaKurucu || ""}) henüz bir film seçmedi.</span>`;
+        return;
+      }
+
+      const [dosyaYolu, filmAdi, afisYolu] = kayitDegeri.split("|");
+      const kurucuMu = aktifOdaKurucu === aktif;
+      const oynatilabilirVideoMu = /\.(mp4|webm|ogg)(\?.*)?$/i.test(dosyaYolu || "");
+
+      if (!oynatilabilirVideoMu) {
+        kutu.innerHTML = `
+          <div style="text-align: center; max-width: 440px;">
+            ${afisYolu ? `<img src="${afisYolu}" alt="${filmAdi || ""}" style="max-height: 190px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #333333;">` : ""}
+            <h4 style="margin: 0 0 8px 0; color: #ffffff;">${filmAdi || dosyaYolu}</h4>
+            <p style="margin: 0 0 12px 0; color: #aaaaaa; font-size: 13px;">
+              Seçili kayıt: <strong>${dosyaYolu}</strong> (Bu film için henüz MP4/bulut linki eklenmedi.)
+            </p>
+            <a href="${dosyaYolu}" target="_blank" style="display: inline-block; padding: 8px 14px; background-color: #2b2b2b; color: #e0e0e0; text-decoration: none; border-radius: 6px; border: 1px solid #444444; font-size: 13px;">Film Sayfasını Aç</a>
+          </div>
+        `;
+        return;
+      }
+
+      kutu.innerHTML = `
+        <div style="width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <strong style="color: #ffffff; font-size: 15px;">🎬 ${filmAdi || "Film"}</strong>
+            <span style="font-size: 12px; color: ${kurucuMu ? "#4cd137" : "#bbbbbb"};">
+              ${kurucuMu ? "Kontrol Sende (Oda Kurucusu)" : "Kurucu ile Senkronize İzleniyor"}
+            </span>
+          </div>
+
+          <video
+            id="odaVideo"
+            src="${dosyaYolu}"
+            ${afisYolu ? `poster="${afisYolu}"` : ""}
+            ${kurucuMu ? "controls" : ""}
+            playsinline
+            preload="metadata"
+            style="width: 100%; max-height: 400px; background-color: #000000; border-radius: 6px; border: 1px solid #2c2c2c;"
+          ></video>
+
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            ${kurucuMu ? `
+              <button onclick="odadaAtla(-10)" style="padding: 6px 12px; background-color: #2b2b2b; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; cursor: pointer; font-size: 13px;">-10 sn</button>
+              <button onclick="odadaAtla(10)" style="padding: 6px 12px; background-color: #2b2b2b; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; cursor: pointer; font-size: 13px;">+10 sn</button>
+            ` : `
+              <span style="font-size: 12px; color: #888888;">Oynat/Duraklat/Sarma işlemleri oda kurucusu tarafından yönetilir.</span>
+            `}
+          </div>
+        </div>
+      `;
+
+      const videoEl = document.getElementById("odaVideo");
+      videoOlaylariniBagla(videoEl);
+      videoSenkronUygula(sonOdaDurum.durum, sonOdaDurum.saniye);
+    }
+
+    async function odaSec(oda) {
+      if (await baskaAcikSekmeVarMi()) {
+        alert("Bu hesap başka bir açık sekmede zaten bir film odasında aktif!");
+        return;
+      }
+
+      if (aktifOdaId && Number(aktifOdaId) !== Number(oda.id)) {
+        await odadanAyril(false);
+      }
+
+      const ilkGiris = Number(aktifOdaId) !== Number(oda.id);
+      aktifOdaId = oda.id;
+      aktifOdaKurucu = oda.kurucu_kullanici;
+
+      const kurucuMu = aktifOdaKurucu === aktif;
+      const kurucuAlani = document.getElementById("kurucuFilmSecimAlani");
+      const misafirBilgi = document.getElementById("misafirFilmBilgi");
+
+      if (kurucuMu) {
+        kurucuAlani.style.display = "flex";
+        misafirBilgi.style.display = "none";
+      } else {
+        kurucuAlani.style.display = "none";
+        misafirBilgi.style.display = "block";
+        misafirBilgi.innerHTML = `🎬 Bu odada filmi sadece oda kurucusu <strong style="color: #ffffff;">${aktifOdaKurucu}</strong> seçebilir.`;
+      }
+
+      document.getElementById("odaKurmaKutusu").style.display = "none";
+      document.getElementById("aktifOdaUyari").style.display = "block";
+      document.getElementById("aktifOdaPaneli").style.display = "flex";
+      document.getElementById("seciliOdaBaslik").textContent = "Oda: " + oda.oda_adi + " (Kurucu: " + oda.kurucu_kullanici + ")";
+      document.getElementById("filmSecimKutusu").value = oda.film_url || "";
+      oynaticiCiz(oda.film_url || "", oda.video_durum || "pause", oda.video_saniye || 0);
+
+      if (aktif) {
+        await supabase
+          .from("uyeler")
+          .update({ aktif_oda_id: oda.id, aktif_oda_adi: oda.oda_adi })
+          .eq("kullanici_adi", aktif);
+      }
+
+      await mesajlariGetir();
+      canliKanallariBagla();
+      await odalariGetir();
+
+      if (ilkGiris && aktif) {
+        const { data: sistemMsg } = await supabase
+          .from("oda_mesajlari")
+          .insert([{ oda_id: oda.id, gonderen_kullanici: "Sistem", mesaj: aktif + " odaya katıldı." }])
+          .select()
+          .single();
+
+        if (sistemMsg) {
+          mesajSatiriEkle(sistemMsg);
+        }
+      }
+    }
+
+    window.odadanAyril = async function (sessiz = false) {
+      if (!aktifOdaId || odaKapatmaKontrol) return;
+      odaKapatmaKontrol = true;
+
+      const ayrilinanOdaId = aktifOdaId;
+      aktifOdaId = null;
+      aktifOdaKurucu = null;
+
+      if (mesajKanal) {
+        supabase.removeChannel(mesajKanal);
+        mesajKanal = null;
+      }
+      if (odaKanal) {
+        supabase.removeChannel(odaKanal);
+        odaKanal = null;
+      }
+
+      if (aktif) {
+        await supabase
+          .from("uyeler")
+          .update({ aktif_oda_id: null, aktif_oda_adi: null })
+          .eq("kullanici_adi", aktif);
+
+        if (!sessiz) {
+          await supabase
+            .from("oda_mesajlari")
+            .insert([{ oda_id: ayrilinanOdaId, gonderen_kullanici: "Sistem", mesaj: aktif + " odadan ayrıldı." }]);
+        }
+      }
+
+      const { data: kalanlar } = await supabase
+        .from("uyeler")
+        .select("kullanici_adi")
+        .eq("aktif_oda_id", ayrilinanOdaId);
+
+      if (!kalanlar || kalanlar.length === 0) {
+        await supabase.from("film_odalari").delete().eq("id", ayrilinanOdaId);
+      }
+
+      document.getElementById("aktifOdaPaneli").style.display = "none";
+      document.getElementById("kurucuFilmSecimAlani").style.display = "none";
+      document.getElementById("misafirFilmBilgi").style.display = "none";
+      document.getElementById("odaKurmaKutusu").style.display = "flex";
+      document.getElementById("aktifOdaUyari").style.display = "none";
+      document.getElementById("mesajKutusu").innerHTML = "";
+      odaKapatmaKontrol = false;
+      await odalariGetir();
+    };
+
+    window.filmSecVeYukle = async function () {
+      if (!aktifOdaId) return;
+      if (aktifOdaKurucu !== aktif) {
+        alert("Filmi sadece oda kurucusu seçebilir!");
+        return;
+      }
+
+      const secilenFilm = document.getElementById("filmSecimKutusu").value;
+
+      await supabase
+        .from("film_odalari")
+        .update({ film_url: secilenFilm, video_durum: "pause", video_saniye: 0 })
+        .eq("id", aktifOdaId);
+
+      oynaticiCiz(secilenFilm, "pause", 0);
+    };
+
+    async function mesajlariGetir() {
+      if (!aktifOdaId) return;
+      const kutu = document.getElementById("mesajKutusu");
+      kutu.innerHTML = "";
+
+      const { data } = await supabase
+        .from("oda_mesajlari")
+        .select("*")
+        .eq("oda_id", aktifOdaId)
+        .order("id", { ascending: true });
+
+      (data || []).forEach((m) => mesajSatiriEkle(m));
+    }
+
+    function mesajSatiriEkle(m) {
+      if (m.id && document.getElementById("msg-" + m.id)) return;
+      const kutu = document.getElementById("mesajKutusu");
+      const div = document.createElement("div");
+      if (m.id) div.id = "msg-" + m.id;
+      div.style.backgroundColor = "#1a1a1a";
+      div.style.padding = "8px 10px";
+      div.style.borderRadius = "5px";
+
+      if (m.gonderen_kullanici === "Sistem") {
+        div.innerHTML = `<span style="color: #4cd137; font-style: italic;">🎬 ${m.mesaj}</span>`;
+      } else {
+        div.innerHTML = `<strong style="color: #e50914;">${m.gonderen_kullanici}:</strong> <span>${m.mesaj}</span>`;
+      }
+
+      kutu.appendChild(div);
+      kutu.scrollTop = kutu.scrollHeight;
+    }
+
+    window.mesajGonder = async function () {
+      if (!aktifOdaId || !aktif) return;
+      const input = document.getElementById("mesajInput");
+      const icerik = input.value.trim();
+      if (!icerik) return;
+
+      input.value = "";
+      const { data } = await supabase
+        .from("oda_mesajlari")
+        .insert([{ oda_id: aktifOdaId, gonderen_kullanici: aktif, mesaj: icerik }])
+        .select()
+        .single();
+
+      if (data) {
+        mesajSatiriEkle(data);
+      }
+    };
+
+    document.getElementById("mesajInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        window.mesajGonder();
+      }
+    });
+
+    function canliKanallariBagla() {
+      if (mesajKanal) supabase.removeChannel(mesajKanal);
+      if (odaKanal) supabase.removeChannel(odaKanal);
+
+      mesajKanal = supabase
+        .channel("oda-mesaj-" + aktifOdaId)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "oda_mesajlari", filter: `oda_id=eq.${aktifOdaId}` },
+          (payload) => mesajSatiriEkle(payload.new)
+        )
+        .subscribe();
+
+      odaKanal = supabase
+        .channel("oda-guncelle-" + aktifOdaId)
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "film_odalari", filter: `id=eq.${aktifOdaId}` },
+          (payload) => {
+            const yeniKayit = payload.new.film_url || "";
+            const yeniDurum = payload.new.video_durum || "pause";
+            const yeniSaniye = Number(payload.new.video_saniye || 0);
+
+            document.getElementById("filmSecimKutusu").value = yeniKayit;
+
+            const mevcutVideo = document.getElementById("odaVideo");
+            const mevcutSrc = mevcutVideo ? mevcutVideo.getAttribute("src") : "";
+            const yeniDosyaYolu = yeniKayit.split("|")[0] || "";
+
+            if (mevcutSrc !== yeniDosyaYolu) {
+              oynaticiCiz(yeniKayit, yeniDurum, yeniSaniye);
+            } else if (aktifOdaKurucu !== aktif) {
+              sonOdaDurum = { durum: yeniDurum, saniye: yeniSaniye };
+              videoSenkronUygula(yeniDurum, yeniSaniye);
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    window.addEventListener("pagehide", () => {
+      if (!aktifOdaId || !aktif) return;
+      const kapatilanOda = aktifOdaId;
+      aktifOdaId = null;
+
+      fetch(`${SUPABASE_URL}/rest/v1/uyeler?kullanici_adi=eq.${encodeURIComponent(aktif)}`, {
+        method: "PATCH",
+        keepalive: true,
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({ aktif_oda_id: null, aktif_oda_adi: null })
+      });
+
+      fetch(`${SUPABASE_URL}/rest/v1/oda_mesajlari`, {
+        method: "POST",
+        keepalive: true,
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({ oda_id: kapatilanOda, gonderen_kullanici: "Sistem", mesaj: aktif + " odadan ayrıldı." })
+      });
+    });
+
+    await odalariGetir();
+    const urlParams = new URLSearchParams(window.location.search);
+    const hedefOdaId = Number(urlParams.get("oda"));
+    if (hedefOdaId) {
+      const { data: seciliOda } = await supabase
+        .from("film_odalari")
+        .select("*")
+        .eq("id", hedefOdaId)
+        .maybeSingle();
+      if (seciliOda) {
+        await odaSec(seciliOda);
+      }
+    }
+  </script>
+
+</body>
+</html>

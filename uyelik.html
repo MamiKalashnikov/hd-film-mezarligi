@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script>
+  if (localStorage.getItem("aktifKullanici")) {
+    window.location.href = "index.html";
+  }
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hd Film Mezarlığı - Üyelik</title>
+</head>
+<body style="background-color: #121212; color: #e0e0e0; font-family: Arial, sans-serif; margin: 0; padding: 0;">
+
+  <header style="background-color: #181818; border-bottom: 2px solid #e50914; padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 28px;">🎞️</span>
+      <span style="color: #e50914; font-size: 26px; font-weight: bold; letter-spacing: 0.5px;">Hd Film Mezarlığı</span>
+      <span style="font-size: 24px;">📼</span>
+    </a>
+
+    <nav style="display: flex; gap: 18px; flex-wrap: wrap;">
+      <a href="index.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Ana Sayfa</a>
+      <a href="index.html#filmler" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Filmler</a>
+      <a href="uyelik.html" style="color: #e50914; text-decoration: none; font-weight: bold;">Üyelik</a>
+      <a href="film-odasi.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Film Odası</a>
+    </nav>
+  </header>
+
+  <div style="max-width: 900px; margin: 35px auto 0 auto; padding: 0 20px; display: flex; gap: 25px; flex-wrap: wrap;">
+
+    <!-- KAYIT OL -->
+    <div style="flex: 1; min-width: 300px; background-color: #1a1a1a; padding: 22px; border-radius: 8px; border: 1px solid #2c2c2c;">
+      <h2 style="color: #e50914; margin-top: 0;">Kayıt Ol</h2>
+      <input type="email" id="kayitGmail" placeholder="Gmail adresin" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+      <input type="text" id="kayitKullanici" placeholder="Kullanıcı adı" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+      <input type="password" id="kayitSifre" placeholder="Şifre" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+      <input type="password" id="kayitSifreTekrar" placeholder="Şifre tekrar" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+      <button onclick="kayitOl()" style="width: 100%; padding: 11px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Kayıt Ol</button>
+    </div>
+
+    <!-- GİRİŞ YAP -->
+    <div style="flex: 1; min-width: 300px; background-color: #1a1a1a; padding: 22px; border-radius: 8px; border: 1px solid #2c2c2c;">
+      <h2 style="color: #e50914; margin-top: 0;">Giriş Yap</h2>
+      <input type="text" id="girisKullanici" placeholder="Kullanıcı adı veya Gmail" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+      <input type="password" id="girisSifre" placeholder="Şifre" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+      <button onclick="girisYap()" style="width: 100%; padding: 11px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Giriş Yap</button>
+    </div>
+
+  </div>
+
+  <p id="durumMesaji" style="max-width: 900px; margin: 20px auto 0 auto; text-align: center; font-weight: bold;"></p>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://byfvsddqhcanmvthqels.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_KGdsdUVojFCOtQ-zunJOKg_ZpAP3VlU";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    window.kayitOl = async function () {
+      const gmail = document.getElementById("kayitGmail").value.trim();
+      const kullanici = document.getElementById("kayitKullanici").value.trim();
+      const sifre = document.getElementById("kayitSifre").value;
+      const sifreTekrar = document.getElementById("kayitSifreTekrar").value;
+      const mesaj = document.getElementById("durumMesaji");
+
+      if (!gmail || !kullanici || !sifre || !sifreTekrar) {
+        mesaj.style.color = "#ff6b6b";
+        mesaj.textContent = "Lütfen tüm alanları doldur.";
+        return;
+      }
+
+      if (sifre !== sifreTekrar) {
+        mesaj.style.color = "#ff6b6b";
+        mesaj.textContent = "Şifreler birbiriyle uyuşmuyor.";
+        return;
+      }
+
+      const { data: mevcutlar, error: kontrolHatasi } = await supabase
+        .from("uyeler")
+        .select("id")
+        .or(`kullanici_adi.eq.${kullanici},gmail.eq.${gmail}`);
+
+      if (kontrolHatasi) {
+        mesaj.style.color = "#ff6b6b";
+        mesaj.textContent = "Kontrol sırasında hata: " + kontrolHatasi.message;
+        return;
+      }
+
+      if (mevcutlar && mevcutlar.length > 0) {
+        mesaj.style.color = "#ff6b6b";
+        mesaj.textContent = "Bu kullanıcı adı veya Gmail zaten kayıtlı.";
+        return;
+      }
+
+      const { error } = await supabase
+        .from("uyeler")
+        .insert([{ gmail: gmail, kullanici_adi: kullanici, sifre: sifre }]);
+
+      if (error) {
+        mesaj.style.color = "#ff6b6b";
+        mesaj.textContent = "Kayıt hatası: " + error.message;
+        return;
+      }
+
+      mesaj.style.color = "#4cd137";
+      mesaj.textContent = "Kayıt başarılı! Şimdi sağ taraftan giriş yapabilirsin.";
+    };
+
+    window.girisYap = async function () {
+      const girisBilgisi = document.getElementById("girisKullanici").value.trim();
+      const sifre = document.getElementById("girisSifre").value;
+      const mesaj = document.getElementById("durumMesaji");
+
+      if (!girisBilgisi || !sifre) {
+        mesaj.style.color = "#ff6b6b";
+        mesaj.textContent = "Kullanıcı adı/Gmail ve şifre gerekli.";
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("uyeler")
+        .select("*")
+        .or(`kullanici_adi.eq.${girisBilgisi},gmail.eq.${girisBilgisi}`)
+        .eq("sifre", sifre)
+        .maybeSingle();
+
+      if (error) {
+        mesaj.style.color = "#ff6b6b";
+        mesaj.textContent = "Giriş hatası: " + error.message;
+        return;
+      }
+
+      if (!data) {
+        mesaj.style.color = "#ff6b6b";
+        mesaj.textContent = "Bilgiler veya şifre hatalı.";
+        return;
+      }
+
+      localStorage.setItem("aktifKullanici", data.kullanici_adi);
+      window.location.href = "index.html";
+    };
+  </script>
+
+</body>
+</html>
