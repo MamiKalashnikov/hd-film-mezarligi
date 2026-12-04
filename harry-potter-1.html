@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Harry Potter ve Felsefe Taşı (2001) - Hd Film Mezarlığı</title>
+</head>
+<body style="background-color: #121212; color: #e0e0e0; font-family: Arial, sans-serif; margin: 0; padding: 20px;">
+
+  <div style="max-width: 900px; margin: 0 auto 15px auto;">
+    <a href="index.html" style="color: #e50914; text-decoration: none; font-weight: bold;">← Ana Sayfaya Dön</a>
+  </div>
+
+  <!-- 1. KATMAN: ÜSTTE VİDEO / OYNATICI ALANI -->
+  <div style="max-width: 900px; margin: 0 auto 25px auto; background-color: #000000; border: 1px solid #333333; border-radius: 8px; padding: 14px;">
+    <video
+      id="filmOynatici"
+      controls
+      preload="metadata"
+      poster="harry potter1.jpg"
+      style="width: 100%; max-height: 450px; object-fit: contain; background-color: #000000; border-radius: 6px; display: block;"
+    >
+      <source src="https://pub-a1df7b8194f64d2098d3cb287909d382.r2.dev/hp1tr.mp4" type="video/mp4">
+      Tarayıcın video oynatmayı desteklemiyor.
+    </video>
+
+    <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <button
+        type="button"
+        onclick="saniyeAtla(-10)"
+        style="padding: 8px 14px; background-color: #242424; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; font-weight: bold; cursor: pointer;"
+      >
+        ⏪ -10 sn
+      </button>
+      <button
+        type="button"
+        onclick="saniyeAtla(10)"
+        style="padding: 8px 14px; background-color: #242424; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; font-weight: bold; cursor: pointer;"
+      >
+        +10 sn ⏩
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. KATMAN: ALTTA AFİŞ VE FİLM BİLGİLERİ -->
+  <div style="max-width: 900px; margin: 0 auto; background-color: #1a1a1a; padding: 20px; border-radius: 8px; display: flex; gap: 25px; align-items: flex-start;">
+    
+    <!-- Sol Taraf: Afiş -->
+    <img src="harry potter1.jpg" alt="Harry Potter ve Felsefe Taşı" style="width: 220px; border-radius: 6px;">
+
+    <!-- Sağ Taraf: Bilgiler -->
+    <div>
+      <h1 style="color: #e50914; margin-top: 0; font-size: 24px;">Harry Potter ve Felsefe Taşı Filminin Bilgileri</h1>
+      
+      <p style="line-height: 1.6; color: #cccccc;">
+        11. yaş gününde büyücü olduğunu öğrenen Harry Potter, Hogwarts Cadılık ve Büyücülük Okulu'na kabul edilir. Burada edindiği dostlarıyla birlikte okulun gizemli koridorlarında saklanan Felsefe Taşı'nın peşine düşer.
+      </p>
+
+      <div style="margin-top: 20px; line-height: 2;">
+        <div><strong style="color: #888888; display: inline-block; width: 90px;">Süre:</strong> 152 dakika</div>
+        <div><strong style="color: #888888; display: inline-block; width: 90px;">Yıl - Ülke:</strong> 2001 - İngiltere, ABD</div>
+        <div><strong style="color: #888888; display: inline-block; width: 90px;">Türler:</strong> Fantastik, Macera, Aile</div>
+        <div><strong style="color: #888888; display: inline-block; width: 90px;">Kategori:</strong> Filmler</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function saniyeAtla(fark) {
+      const video = document.getElementById("filmOynatici");
+      if (!video) return;
+
+      const toplamSure = Number.isFinite(video.duration) ? video.duration : Infinity;
+      const yeniZaman = Math.max(0, Math.min(toplamSure, video.currentTime + fark));
+      video.currentTime = yeniZaman;
+    }
+  </script>
+
+</body>
+</html>
