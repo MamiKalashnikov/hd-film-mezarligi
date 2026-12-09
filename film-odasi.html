@@ -9,48 +9,244 @@
       window.location.href = "uyelik.html";
     }
   </script>
-</head>
-<body style="background-color: #121212; color: #e0e0e0; font-family: Arial, sans-serif; margin: 0; padding: 0;">
+  <style>
+    @font-face {
+      font-family: 'HPFont';
+      src: url('font/hp.TTF') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
 
-  <header style="background-color: #181818; border-bottom: 2px solid #e50914; padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-    <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
-      <span style="font-size: 28px;">🎞️</span>
-      <span style="color: #e50914; font-size: 26px; font-weight: bold; letter-spacing: 0.5px;">Hd Film Mezarlığı</span>
-      <span style="font-size: 24px;">📼</span>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #karTuvali {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    body > *:not(#karTuvali) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .azkaban-yazi {
+      font-family: 'HPFont', serif;
+      color: #c2cdd4;
+      letter-spacing: 3px;
+      word-spacing: 6px;
+      text-shadow:
+        0 0 8px rgba(170, 190, 202, 0.28),
+        0 2px 2px rgba(255, 255, 255, 0.15),
+        0 4px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .ust-header {
+      background-color: #161a1d;
+      border-bottom: 1px solid rgba(194, 205, 212, 0.25);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      padding: 14px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .marka-link {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .marka-logo {
+      width: 120px;
+      height: auto;
+      display: block;
+    }
+
+    .marka-baslik {
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    .ust-nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .ust-nav a {
+      color: #c8d2d8;
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.2s ease;
+    }
+
+    .ust-nav a:hover,
+    .ust-nav a.aktif-sayfa {
+      color: #f2f7fa;
+      text-shadow: 0 0 8px rgba(194, 205, 212, 0.35);
+    }
+
+    .ana-kapsayici {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px 32px;
+    }
+
+    .buzlu-panel {
+      background-color: #171b1e;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(194, 205, 212, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .buzlu-panel--alt-bosluk {
+      margin-bottom: 22px;
+    }
+
+    .buzlu-input,
+    .buzlu-select {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #333c42;
+      background-color: #121517;
+      color: #e6ecef;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .buzlu-input:focus,
+    .buzlu-select:focus {
+      border-color: #9fb0ba;
+      box-shadow: 0 0 8px rgba(194, 205, 212, 0.2);
+    }
+
+    .buzlu-btn {
+      padding: 10px 16px;
+      background-color: #232c32;
+      color: #e6eff5;
+      border: 1px solid rgba(194, 205, 212, 0.35);
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .buzlu-btn:hover {
+      background-color: #2e3a42;
+      border-color: #c2cdd4;
+      color: #ffffff;
+    }
+
+    .buzlu-btn--hafif {
+      background-color: #1b2024;
+      color: #c2cdd4;
+      border: 1px solid #353f46;
+      font-weight: normal;
+    }
+
+    .buzlu-btn--hafif:hover {
+      background-color: #252c31;
+      color: #ffffff;
+      border-color: #9fb0ba;
+    }
+
+    .buzlu-btn--ayril {
+      padding: 7px 14px;
+      background-color: #232629;
+      color: #d7e2e8;
+      border: 1px solid rgba(194, 205, 212, 0.28);
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .buzlu-btn--ayril:hover {
+      background-color: #2e3439;
+      border-color: #c2cdd4;
+      color: #ffffff;
+    }
+
+    .oda-baslik {
+      font-size: 32px;
+      margin: 0 0 4px 0;
+      line-height: 1.1;
+    }
+
+    .oda-alt-baslik {
+      font-size: 26px;
+      margin: 0;
+      line-height: 1.15;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="karTuvali" aria-hidden="true"></canvas>
+
+  <header class="ust-header">
+    <a href="index.html" class="marka-link">
+      <img src="logo6.png" alt="Hd Film Mezarlığı Logosu" class="marka-logo">
+      <span class="azkaban-yazi marka-baslik">Hd Film Mezarlığı</span>
     </a>
 
-    <nav style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
-      <a href="index.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Ana Sayfa</a>
-      <a href="index.html#filmler" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Filmler</a>
-      <a href="arkadaslar.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Arkadaşlar</a>
-      <a href="film-odasi.html" style="color: #e50914; text-decoration: none; font-weight: bold;">Film Odası</a>
+    <nav class="ust-nav">
+      <a href="index.html">Ana Sayfa</a>
+      <a href="index.html#filmler">Filmler</a>
+      <a href="arkadaslar.html">Arkadaşlar</a>
+      <a href="film-odasi.html" class="aktif-sayfa">Film Odası</a>
     </nav>
   </header>
 
-  <div style="max-width: 1100px; margin: 30px auto; padding: 0 20px;">
+  <div class="ana-kapsayici">
 
     <!-- ODA OLUŞTURMA & SEÇME -->
-    <div style="background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid #2c2c2c; margin-bottom: 22px;">
+    <div class="buzlu-panel buzlu-panel--alt-bosluk">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
         <div>
-          <h2 style="color: #e50914; margin: 0 0 4px 0;">Film Odası</h2>
-          <span style="color: #999999;">Aktif Hesap: </span>
-          <strong id="aktifKullaniciAdi" style="color: #ffffff;"></strong>
+          <h2 class="azkaban-yazi oda-baslik">Film Odası</h2>
+          <span style="color: #9aa7b0;">Aktif Hesap: </span>
+          <strong id="aktifKullaniciAdi" style="color: #edf3f7;"></strong>
         </div>
-        <button onclick="cikisYap()" style="padding: 8px 14px; background-color: #2b2b2b; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; cursor: pointer;">Çıkış Yap</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="karButonu" type="button" class="buzlu-btn buzlu-btn--hafif">Kar Efekti: Açık</button>
+          <button onclick="cikisYap()" class="buzlu-btn buzlu-btn--hafif">Çıkış Yap</button>
+        </div>
       </div>
 
       <div id="odaKurmaKutusu" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
-        <input type="text" id="yeniOdaAdi" placeholder="Yeni oda adı (ör: Gece Sineması)..." style="flex: 1; min-width: 220px; padding: 10px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-        <button onclick="odaOlustur()" style="padding: 10px 18px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Oda Kur</button>
+        <input type="text" id="yeniOdaAdi" placeholder="Yeni oda adı (ör: Azkaban Sineması)..." class="buzlu-input" style="flex: 1; min-width: 220px;">
+        <button onclick="odaOlustur()" class="buzlu-btn">Oda Kur</button>
       </div>
 
-      <div id="aktifOdaUyari" style="display: none; margin-bottom: 14px; color: #bbbbbb; font-size: 13px;">
+      <div id="aktifOdaUyari" style="display: none; margin-bottom: 14px; color: #b8c4cc; font-size: 13px;">
         Şu an bir odadasın. Yeni oda kurmak için önce aktif odadan ayrılmalısın.
       </div>
 
       <div>
-        <strong style="display: block; margin-bottom: 8px; color: #cccccc;">Açık Odalar:</strong>
+        <strong style="display: block; margin-bottom: 8px; color: #c8d3da;">Açık Odalar:</strong>
         <div id="odaListesi" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
       </div>
     </div>
@@ -59,15 +255,15 @@
     <div id="aktifOdaPaneli" style="display: none; gap: 20px; flex-wrap: wrap;">
 
       <!-- SOL: SİTEDEN FİLM SEÇİMİ & EKRAN -->
-      <div style="flex: 2; min-width: 320px; background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid #2c2c2c;">
+      <div class="buzlu-panel" style="flex: 2; min-width: 320px;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
-          <h3 id="seciliOdaBaslik" style="color: #e50914; margin: 0;"></h3>
-          <button onclick="odadanAyril()" style="padding: 7px 14px; background-color: #2b2b2b; color: #ff6b6b; border: 1px solid #444444; border-radius: 6px; font-weight: bold; cursor: pointer;">Odadan Ayrıl</button>
+          <h3 id="seciliOdaBaslik" class="azkaban-yazi oda-alt-baslik"></h3>
+          <button onclick="odadanAyril()" class="buzlu-btn--ayril">Odadan Ayrıl</button>
         </div>
 
         <!-- Sadece Oda Kurucusuna Görünür -->
         <div id="kurucuFilmSecimAlani" style="display: none; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
-          <select id="filmSecimKutusu" style="flex: 1; min-width: 220px; padding: 10px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
+          <select id="filmSecimKutusu" class="buzlu-select" style="flex: 1; min-width: 220px;">
             <option value="">-- Siteden Bir Film Seç --</option>
             <option value="https://pub-a1df7b8194f64d2098d3cb287909d382.r2.dev/hp1tr.mp4|Harry Potter ve Felsefe Taşı|harry potter1.jpg">Harry Potter ve Felsefe Taşı</option>
             <option value="https://pub-a1df7b8194f64d2098d3cb287909d382.r2.dev/hp2tr.mp4|Harry Potter ve Sırlar Odası|harry potter2_.jpg">Harry Potter ve Sırlar Odası</option>
@@ -84,32 +280,119 @@
             <option value="yüzüklerin-efendisi-2.html|Yüzüklerin Efendisi: İki Kule|yüzüklerinefendisi2.jpg">Yüzüklerin Efendisi: İki Kule</option>
             <option value="yüzüklerin-efendisi-3.html|Yüzüklerin Efendisi: Kralın Dönüşü|yüzüklerin efendisi3.jpg">Yüzüklerin Efendisi: Kralın Dönüşü</option>
           </select>
-          <button onclick="filmSecVeYukle()" style="padding: 10px 16px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Filmi Yükle</button>
+          <button onclick="filmSecVeYukle()" class="buzlu-btn">Filmi Yükle</button>
         </div>
 
         <!-- Misafirlere Görünür -->
-        <div id="misafirFilmBilgi" style="display: none; margin-bottom: 14px; padding: 10px 12px; background-color: #121212; border: 1px solid #2c2c2c; border-radius: 6px; color: #aaaaaa; font-size: 13px;"></div>
+        <div id="misafirFilmBilgi" style="display: none; margin-bottom: 14px; padding: 10px 12px; background-color: #121517; border: 1px solid #2b343a; border-radius: 6px; color: #b4c0c8; font-size: 13px;"></div>
 
-        <div id="oynaticiKutusu" style="background-color: #0d0d0d; border: 1px solid #2c2c2c; border-radius: 6px; min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 16px;">
-          <span style="color: #777777;">Henüz film seçilmedi.</span>
+        <div id="oynaticiKutusu" style="background-color: #0d1012; border: 1px solid #2b343a; border-radius: 6px; min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 16px;">
+          <span style="color: #7c8890;">Henüz film seçilmedi.</span>
         </div>
       </div>
 
       <!-- SAĞ: ODA SOHBETİ -->
-      <div style="flex: 1; min-width: 280px; background-color: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid #2c2c2c; display: flex; flex-direction: column;">
-        <h3 style="margin-top: 0; color: #e50914;">Oda Sohbeti</h3>
+      <div class="buzlu-panel" style="flex: 1; min-width: 280px; display: flex; flex-direction: column;">
+        <h3 class="azkaban-yazi oda-alt-baslik" style="margin-bottom: 12px;">Oda Sohbeti</h3>
 
-        <div id="mesajKutusu" style="flex: 1; min-height: 260px; max-height: 360px; overflow-y: auto; background-color: #121212; border: 1px solid #2c2c2c; border-radius: 6px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;"></div>
+        <div id="mesajKutusu" style="flex: 1; min-height: 260px; max-height: 360px; overflow-y: auto; background-color: #121517; border: 1px solid #2b343a; border-radius: 6px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;"></div>
 
         <div style="display: flex; gap: 8px;">
-          <input type="text" id="mesajInput" placeholder="Mesaj yaz..." style="flex: 1; padding: 10px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-          <button onclick="mesajGonder()" style="padding: 10px 14px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Gönder</button>
+          <input type="text" id="mesajInput" placeholder="Mesaj yaz..." class="buzlu-input" style="flex: 1;">
+          <button onclick="mesajGonder()" class="buzlu-btn">Gönder</button>
         </div>
       </div>
 
     </div>
 
   </div>
+
+  <script>
+    // Hafif kar / kırağı parçacık sistemi
+    (function () {
+      const tuval = document.getElementById("karTuvali");
+      const karButonu = document.getElementById("karButonu");
+      if (!tuval) return;
+
+      const ctx = tuval.getContext("2d");
+      const azaltilmisHareket = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let karAktif = !azaltilmisHareket;
+      let parcaciklar = [];
+      let animasyonId = null;
+
+      function boyutlandir() {
+        tuval.width = window.innerWidth;
+        tuval.height = window.innerHeight;
+        const hedefSayi = Math.min(42, Math.max(18, Math.floor((tuval.width * tuval.height) / 38000)));
+        parcaciklar = Array.from({ length: hedefSayi }, () => yeniParcacik(true));
+      }
+
+      function yeniParcacik(rastgeleY = false) {
+        return {
+          x: Math.random() * tuval.width,
+          y: rastgeleY ? Math.random() * tuval.height : -10,
+          yaricap: 1 + Math.random() * 2,
+          hizY: 0.35 + Math.random() * 0.65,
+          salinimGenislik: 0.25 + Math.random() * 0.55,
+          salinimHizi: 0.008 + Math.random() * 0.012,
+          aci: Math.random() * Math.PI * 2,
+          opaklik: 0.22 + Math.random() * 0.42
+        };
+      }
+
+      function ciz() {
+        ctx.clearRect(0, 0, tuval.width, tuval.height);
+        if (!karAktif) {
+          animasyonId = null;
+          return;
+        }
+
+        for (const p of parcaciklar) {
+          p.aci += p.salinimHizi;
+          p.y += p.hizY;
+          p.x += Math.sin(p.aci) * p.salinimGenislik;
+
+          if (p.y > tuval.height + 12) {
+            Object.assign(p, yeniParcacik(false));
+          }
+          if (p.x > tuval.width + 12) p.x = -10;
+          if (p.x < -12) p.x = tuval.width + 10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.yaricap, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220, 238, 250, ${p.opaklik})`;
+          ctx.fill();
+        }
+
+        animasyonId = requestAnimationFrame(ciz);
+      }
+
+      function butonMetniniGuncelle() {
+        if (karButonu) {
+          karButonu.textContent = karAktif ? "Kar Efekti: Açık" : "Kar Efekti: Kapalı";
+        }
+      }
+
+      if (karButonu) {
+        karButonu.addEventListener("click", () => {
+          karAktif = !karAktif;
+          butonMetniniGuncelle();
+          if (karAktif && !animasyonId) {
+            ciz();
+          } else if (!karAktif) {
+            ctx.clearRect(0, 0, tuval.width, tuval.height);
+          }
+        });
+      }
+
+      window.addEventListener("resize", boyutlandir);
+      boyutlandir();
+      butonMetniniGuncelle();
+      if (karAktif) {
+        ciz();
+      }
+    })();
+  </script>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -222,12 +505,12 @@
         .order("id", { ascending: false });
 
       if (error) {
-        liste.innerHTML = `<span style='color: #ff6b6b;'>Odalar yüklenemedi: ${error.message}</span>`;
+        liste.innerHTML = `<span style='color: #d0dce3;'>Odalar yüklenemedi: ${error.message}</span>`;
         return;
       }
 
       if (!data || data.length === 0) {
-        liste.innerHTML = "<span style='color: #888888;'>Henüz açık oda yok, yukarıdan bir oda kur.</span>";
+        liste.innerHTML = "<span style='color: #8a969e;'>Henüz açık oda yok, yukarıdan bir oda kur.</span>";
         return;
       }
 
@@ -236,9 +519,9 @@
         btn.textContent = "🎬 " + oda.oda_adi + " (" + oda.kurucu_kullanici + ")";
         btn.style.padding = "8px 14px";
         btn.style.borderRadius = "6px";
-        btn.style.border = aktifOdaId === oda.id ? "2px solid #e50914" : "1px solid #333333";
-        btn.style.backgroundColor = "#121212";
-        btn.style.color = "#e0e0e0";
+        btn.style.border = aktifOdaId === oda.id ? "2px solid #c2cdd4" : "1px solid #333c42";
+        btn.style.backgroundColor = aktifOdaId === oda.id ? "#222b31" : "#121517";
+        btn.style.color = "#e6eff5";
         btn.style.cursor = "pointer";
         btn.onclick = () => odaSec(oda);
         liste.appendChild(btn);
@@ -364,8 +647,8 @@
       if (!kayitDegeri) {
         const kurucuMu = aktifOdaKurucu === aktif;
         kutu.innerHTML = kurucuMu
-          ? "<span style='color: #777777;'>Henüz film seçilmedi. Yukarıdaki listeden bir film seç.</span>"
-          : `<span style='color: #777777;'>Oda kurucusu (${aktifOdaKurucu || ""}) henüz bir film seçmedi.</span>`;
+          ? "<span style='color: #8a969e;'>Henüz film seçilmedi. Yukarıdaki listeden bir film seç.</span>"
+          : `<span style='color: #8a969e;'>Oda kurucusu (${aktifOdaKurucu || ""}) henüz bir film seçmedi.</span>`;
         return;
       }
 
@@ -376,22 +659,22 @@
       if (!oynatilabilirVideoMu) {
         kutu.innerHTML = `
           <div style="text-align: center; max-width: 440px;">
-            ${afisYolu ? `<img src="${afisYolu}" alt="${filmAdi || ""}" style="max-height: 190px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #333333;">` : ""}
-            <h4 style="margin: 0 0 8px 0; color: #ffffff;">${filmAdi || dosyaYolu}</h4>
-            <p style="margin: 0 0 12px 0; color: #aaaaaa; font-size: 13px;">
+            ${afisYolu ? `<img src="${afisYolu}" alt="${filmAdi || ""}" style="max-height: 190px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #333c42;">` : ""}
+            <h4 style="margin: 0 0 8px 0; color: #edf4f8;">${filmAdi || dosyaYolu}</h4>
+            <p style="margin: 0 0 12px 0; color: #aab6be; font-size: 13px;">
               Seçili kayıt: <strong>${dosyaYolu}</strong> (Bu film için henüz MP4/bulut linki eklenmedi.)
             </p>
-            <a href="${dosyaYolu}" target="_blank" style="display: inline-block; padding: 8px 14px; background-color: #2b2b2b; color: #e0e0e0; text-decoration: none; border-radius: 6px; border: 1px solid #444444; font-size: 13px;">Film Sayfasını Aç</a>
+            <a href="${dosyaYolu}" target="_blank" style="display: inline-block; padding: 8px 14px; background-color: #232c32; color: #e6eff5; text-decoration: none; border-radius: 6px; border: 1px solid #3a464f; font-size: 13px;">Film Sayfasını Aç</a>
           </div>
         `;
         return;
       }
 
       kutu.innerHTML = `
-        <div id="odaOynaticiAlan" style="width: 100%; max-width: 720px; background-color: #0d0d0d; padding: 8px; border-radius: 6px; display: flex; flex-direction: column; gap: 10px;">
+        <div id="odaOynaticiAlan" style="width: 100%; max-width: 720px; background-color: #0d1012; padding: 8px; border-radius: 6px; display: flex; flex-direction: column; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <strong style="color: #ffffff; font-size: 15px;">🎬 ${filmAdi || "Film"}</strong>
-            <span style="font-size: 12px; color: ${kurucuMu ? "#4cd137" : "#bbbbbb"};">
+            <strong style="color: #edf4f8; font-size: 15px;">🎬 ${filmAdi || "Film"}</strong>
+            <span style="font-size: 12px; color: ${kurucuMu ? "#9ec7d9" : "#aab6be"};">
               ${kurucuMu ? "Kontrol Sende (Oda Kurucusu)" : "Kurucu ile Senkronize İzleniyor"}
             </span>
           </div>
@@ -403,20 +686,20 @@
             controls
             playsinline
             preload="metadata"
-            style="width: 100%; max-height: 400px; flex: 1; background-color: #000000; border-radius: 6px; border: 1px solid #2c2c2c;"
+            style="width: 100%; max-height: 400px; flex: 1; background-color: #000000; border-radius: 6px; border: 1px solid #2b343a;"
           ></video>
 
           <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap;">
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               ${kurucuMu ? `
-                <button onclick="odadaAtla(-10)" style="padding: 6px 12px; background-color: #2b2b2b; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; cursor: pointer; font-size: 13px;">-10 sn</button>
-                <button onclick="odadaAtla(10)" style="padding: 6px 12px; background-color: #2b2b2b; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; cursor: pointer; font-size: 13px;">+10 sn</button>
+                <button onclick="odadaAtla(-10)" class="buzlu-btn buzlu-btn--hafif" style="padding: 6px 12px; font-size: 13px;">-10 sn</button>
+                <button onclick="odadaAtla(10)" class="buzlu-btn buzlu-btn--hafif" style="padding: 6px 12px; font-size: 13px;">+10 sn</button>
               ` : `
-                <span style="font-size: 12px; color: #888888;">Oynat/Duraklat/Sarma işlemleri oda kurucusu tarafından yönetilir.</span>
+                <span style="font-size: 12px; color: #8a969e;">Oynat/Duraklat/Sarma işlemleri oda kurucusu tarafından yönetilir.</span>
               `}
             </div>
 
-            <button id="tamEkranBtn" type="button" onclick="tamEkranAcKapat()" style="padding: 6px 12px; background-color: #2b2b2b; color: #ffffff; border: 1px solid #444444; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;">⛶ Tam Ekran</button>
+            <button id="tamEkranBtn" type="button" onclick="tamEkranAcKapat()" class="buzlu-btn buzlu-btn--hafif" style="padding: 6px 12px; font-size: 13px; color: #ffffff;">⛶ Tam Ekran</button>
           </div>
         </div>
       `;
@@ -569,14 +852,15 @@
       const kutu = document.getElementById("mesajKutusu");
       const div = document.createElement("div");
       if (m.id) div.id = "msg-" + m.id;
-      div.style.backgroundColor = "#1a1a1a";
+      div.style.backgroundColor = "#171c20";
+      div.style.border = "1px solid rgba(194, 205, 212, 0.1)";
       div.style.padding = "8px 10px";
       div.style.borderRadius = "5px";
 
       if (m.gonderen_kullanici === "Sistem") {
-        div.innerHTML = `<span style="color: #4cd137; font-style: italic;">🎬 ${m.mesaj}</span>`;
+        div.innerHTML = `<span style="color: #9ec7d9; font-style: italic;">🎬 ${m.mesaj}</span>`;
       } else {
-        div.innerHTML = `<strong style="color: #e50914;">${m.gonderen_kullanici}:</strong> <span>${m.mesaj}</span>`;
+        div.innerHTML = `<strong style="color: #c2cdd4;">${m.gonderen_kullanici}:</strong> <span style="color: #e3ecf2;">${m.mesaj}</span>`;
       }
 
       kutu.appendChild(div);
@@ -689,6 +973,5 @@
       }
     }
   </script>
-
 </body>
 </html>

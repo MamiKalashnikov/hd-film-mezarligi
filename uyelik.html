@@ -2,54 +2,416 @@
 <html lang="tr">
 <head>
   <script>
-  if (localStorage.getItem("aktifKullanici")) {
-    window.location.href = "index.html";
-  }
-</script>
+    if (localStorage.getItem("aktifKullanici")) {
+      window.location.href = "index.html";
+    }
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hd Film Mezarlığı - Üyelik</title>
-</head>
-<body style="background-color: #121212; color: #e0e0e0; font-family: Arial, sans-serif; margin: 0; padding: 0;">
+  <style>
+    @font-face {
+      font-family: 'HPFont';
+      src: url('font/hp.TTF') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
 
-  <header style="background-color: #181818; border-bottom: 2px solid #e50914; padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-    <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
-      <span style="font-size: 28px;">🎞️</span>
-      <span style="color: #e50914; font-size: 26px; font-weight: bold; letter-spacing: 0.5px;">Hd Film Mezarlığı</span>
-      <span style="font-size: 24px;">📼</span>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #karTuvali {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    body > *:not(#karTuvali) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .azkaban-yazi {
+      font-family: 'HPFont', serif;
+      color: #c2cdd4;
+      letter-spacing: 3px;
+      word-spacing: 6px;
+      text-shadow:
+        0 0 8px rgba(170, 190, 202, 0.28),
+        0 2px 2px rgba(255, 255, 255, 0.15),
+        0 4px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    /* En üstte Hogwarts arka planlı ve rüzgar esintili başlık bandı */
+    .ust-hogwarts-bandi {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(194, 205, 212, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
+      padding: 18px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    @keyframes hogwartsRuzgar {
+      0% {
+        transform: translate3d(-14px, 0, 0) scale(1.06);
+      }
+      50% {
+        transform: translate3d(14px, -3px, 0) scale(1.08);
+      }
+      100% {
+        transform: translate3d(-14px, 0, 0) scale(1.06);
+      }
+    }
+
+    @keyframes ruzgarCizgisi {
+      0% {
+        transform: translateX(-25%);
+        opacity: 0.14;
+      }
+      50% {
+        transform: translateX(0%);
+        opacity: 0.26;
+      }
+      100% {
+        transform: translateX(25%);
+        opacity: 0.14;
+      }
+    }
+
+    .ust-hogwarts-bandi::before {
+      content: "";
+      position: absolute;
+      inset: -12px -24px;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(18, 18, 18, 0.78) 0%,
+          rgba(18, 22, 26, 0.48) 50%,
+          rgba(18, 18, 18, 0.78) 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(18, 18, 18, 0.42) 0%,
+          rgba(18, 18, 18, 0.72) 100%
+        ),
+        url('hogwarts.jpg') center 42% / cover no-repeat;
+      filter: saturate(0.85) contrast(1.06);
+      animation: hogwartsRuzgar 16s ease-in-out infinite;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Görsel üzerinde yatay rüzgar esintisi katmanı */
+    .ust-hogwarts-bandi::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        102deg,
+        rgba(220, 238, 250, 0) 0px,
+        rgba(220, 238, 250, 0.04) 36px,
+        rgba(220, 238, 250, 0) 90px,
+        rgba(194, 205, 212, 0.03) 140px
+      );
+      animation: ruzgarCizgisi 9s linear infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .ust-hogwarts-bandi > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ust-hogwarts-bandi::before,
+      .ust-hogwarts-bandi::after {
+        animation: none;
+      }
+    }
+
+    .marka-link {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .marka-logo {
+      width: 120px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+    }
+
+    .marka-baslik {
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    .ust-nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .ust-nav a {
+      color: #d6dee4;
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.2s ease;
+    }
+
+    .ust-nav a:hover,
+    .ust-nav a.aktif-sayfa {
+      color: #f2f7fa;
+      text-shadow: 0 0 8px rgba(194, 205, 212, 0.35);
+    }
+
+    .form-kapsayici {
+      max-width: 900px;
+      margin: 35px auto 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+
+    .buzlu-kutu {
+      flex: 1;
+      min-width: 300px;
+      background-color: #171b1e;
+      padding: 22px;
+      border-radius: 8px;
+      border: 1px solid rgba(194, 205, 212, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .kutu-baslik {
+      font-size: 28px;
+      margin: 0 0 16px 0;
+      line-height: 1.1;
+    }
+
+    .buzlu-input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      border: 1px solid #333c42;
+      background-color: #121517;
+      color: #e6ecef;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .buzlu-input:focus {
+      border-color: #9fb0ba;
+      box-shadow: 0 0 8px rgba(194, 205, 212, 0.2);
+    }
+
+    .buzlu-btn {
+      width: 100%;
+      padding: 11px;
+      background-color: #232c32;
+      color: #e6eff5;
+      border: 1px solid rgba(194, 205, 212, 0.35);
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .buzlu-btn:hover {
+      background-color: #2e3a42;
+      border-color: #c2cdd4;
+      color: #ffffff;
+    }
+
+    .alt-cubuk {
+      max-width: 900px;
+      margin: 22px auto 32px auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .kar-btn {
+      background: transparent;
+      color: #c2cdd4;
+      border: 1px solid #3a444b;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .kar-btn:hover {
+      border-color: #c2cdd4;
+      color: #ffffff;
+      background-color: rgba(194, 205, 212, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="karTuvali" aria-hidden="true"></canvas>
+
+  <header class="ust-hogwarts-bandi">
+    <a href="index.html" class="marka-link">
+      <img src="logo6.png" alt="Hd Film Mezarlığı Logosu" class="marka-logo">
+      <span class="azkaban-yazi marka-baslik">Hd Film Mezarlığı</span>
     </a>
 
-    <nav style="display: flex; gap: 18px; flex-wrap: wrap;">
-      <a href="index.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Ana Sayfa</a>
-      <a href="index.html#filmler" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Filmler</a>
-      <a href="uyelik.html" style="color: #e50914; text-decoration: none; font-weight: bold;">Üyelik</a>
-      <a href="film-odasi.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Film Odası</a>
+    <nav class="ust-nav">
+      <a href="index.html">Ana Sayfa</a>
+      <a href="index.html#filmler">Filmler</a>
+      <a href="uyelik.html" class="aktif-sayfa">Üyelik</a>
+      <a href="film-odasi.html">Film Odası</a>
     </nav>
   </header>
 
-  <div style="max-width: 900px; margin: 35px auto 0 auto; padding: 0 20px; display: flex; gap: 25px; flex-wrap: wrap;">
+  <div class="form-kapsayici">
 
     <!-- KAYIT OL -->
-    <div style="flex: 1; min-width: 300px; background-color: #1a1a1a; padding: 22px; border-radius: 8px; border: 1px solid #2c2c2c;">
-      <h2 style="color: #e50914; margin-top: 0;">Kayıt Ol</h2>
-      <input type="email" id="kayitGmail" placeholder="Gmail adresin" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-      <input type="text" id="kayitKullanici" placeholder="Kullanıcı adı" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-      <input type="password" id="kayitSifre" placeholder="Şifre" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-      <input type="password" id="kayitSifreTekrar" placeholder="Şifre tekrar" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-      <button onclick="kayitOl()" style="width: 100%; padding: 11px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Kayıt Ol</button>
+    <div class="buzlu-kutu">
+      <h2 class="azkaban-yazi kutu-baslik">Kayıt Ol</h2>
+      <input type="email" id="kayitGmail" placeholder="Gmail adresin" class="buzlu-input">
+      <input type="text" id="kayitKullanici" placeholder="Kullanıcı adı" class="buzlu-input">
+      <input type="password" id="kayitSifre" placeholder="Şifre" class="buzlu-input">
+      <input type="password" id="kayitSifreTekrar" placeholder="Şifre tekrar" class="buzlu-input">
+      <button onclick="kayitOl()" class="buzlu-btn">Kayıt Ol</button>
     </div>
 
     <!-- GİRİŞ YAP -->
-    <div style="flex: 1; min-width: 300px; background-color: #1a1a1a; padding: 22px; border-radius: 8px; border: 1px solid #2c2c2c;">
-      <h2 style="color: #e50914; margin-top: 0;">Giriş Yap</h2>
-      <input type="text" id="girisKullanici" placeholder="Kullanıcı adı veya Gmail" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-      <input type="password" id="girisSifre" placeholder="Şifre" style="width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-      <button onclick="girisYap()" style="width: 100%; padding: 11px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Giriş Yap</button>
+    <div class="buzlu-kutu">
+      <h2 class="azkaban-yazi kutu-baslik">Giriş Yap</h2>
+      <input type="text" id="girisKullanici" placeholder="Kullanıcı adı veya Gmail" class="buzlu-input">
+      <input type="password" id="girisSifre" placeholder="Şifre" class="buzlu-input">
+      <button onclick="girisYap()" class="buzlu-btn">Giriş Yap</button>
     </div>
 
   </div>
 
-  <p id="durumMesaji" style="max-width: 900px; margin: 20px auto 0 auto; text-align: center; font-weight: bold;"></p>
+  <p id="durumMesaji" style="max-width: 900px; margin: 20px auto 0 auto; padding: 0 20px; text-align: center; font-weight: bold;"></p>
+
+  <div class="alt-cubuk">
+    <span style="color: #9aa7b0; font-size: 13px;">HD Film Mezarlığı • Üyelik Girişi</span>
+    <button type="button" id="karButonu" class="kar-btn">Kar Efekti: Açık</button>
+  </div>
+
+  <script>
+    // Hafif kar / kırağı parçacık sistemi
+    (function () {
+      const tuval = document.getElementById("karTuvali");
+      const karButonu = document.getElementById("karButonu");
+      if (!tuval) return;
+
+      const ctx = tuval.getContext("2d");
+      const azaltilmisHareket = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let karAktif = !azaltilmisHareket;
+      let parcaciklar = [];
+      let animasyonId = null;
+
+      function boyutlandir() {
+        tuval.width = window.innerWidth;
+        tuval.height = window.innerHeight;
+        const hedefSayi = Math.min(42, Math.max(18, Math.floor((tuval.width * tuval.height) / 38000)));
+        parcaciklar = Array.from({ length: hedefSayi }, () => yeniParcacik(true));
+      }
+
+      function yeniParcacik(rastgeleY = false) {
+        return {
+          x: Math.random() * tuval.width,
+          y: rastgeleY ? Math.random() * tuval.height : -10,
+          yaricap: 1 + Math.random() * 2,
+          hizY: 0.35 + Math.random() * 0.65,
+          salinimGenislik: 0.25 + Math.random() * 0.55,
+          salinimHizi: 0.008 + Math.random() * 0.012,
+          aci: Math.random() * Math.PI * 2,
+          opaklik: 0.22 + Math.random() * 0.42
+        };
+      }
+
+      function ciz() {
+        ctx.clearRect(0, 0, tuval.width, tuval.height);
+        if (!karAktif) {
+          animasyonId = null;
+          return;
+        }
+
+        for (const p of parcaciklar) {
+          p.aci += p.salinimHizi;
+          p.y += p.hizY;
+          p.x += Math.sin(p.aci) * p.salinimGenislik + 0.18;
+
+          if (p.y > tuval.height + 12) {
+            Object.assign(p, yeniParcacik(false));
+          }
+          if (p.x > tuval.width + 12) p.x = -10;
+          if (p.x < -12) p.x = tuval.width + 10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.yaricap, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220, 238, 250, ${p.opaklik})`;
+          ctx.fill();
+        }
+
+        animasyonId = requestAnimationFrame(ciz);
+      }
+
+      function butonMetniniGuncelle() {
+        if (karButonu) {
+          karButonu.textContent = karAktif ? "Kar Efekti: Açık" : "Kar Efekti: Kapalı";
+        }
+      }
+
+      if (karButonu) {
+        karButonu.addEventListener("click", () => {
+          karAktif = !karAktif;
+          butonMetniniGuncelle();
+          if (karAktif && !animasyonId) {
+            ciz();
+          } else if (!karAktif) {
+            ctx.clearRect(0, 0, tuval.width, tuval.height);
+          }
+        });
+      }
+
+      window.addEventListener("resize", boyutlandir);
+      boyutlandir();
+      butonMetniniGuncelle();
+      if (karAktif) {
+        ciz();
+      }
+    })();
+  </script>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -66,13 +428,13 @@
       const mesaj = document.getElementById("durumMesaji");
 
       if (!gmail || !kullanici || !sifre || !sifreTekrar) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Lütfen tüm alanları doldur.";
         return;
       }
 
       if (sifre !== sifreTekrar) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Şifreler birbiriyle uyuşmuyor.";
         return;
       }
@@ -83,13 +445,13 @@
         .or(`kullanici_adi.eq.${kullanici},gmail.eq.${gmail}`);
 
       if (kontrolHatasi) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Kontrol sırasında hata: " + kontrolHatasi.message;
         return;
       }
 
       if (mevcutlar && mevcutlar.length > 0) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Bu kullanıcı adı veya Gmail zaten kayıtlı.";
         return;
       }
@@ -99,12 +461,12 @@
         .insert([{ gmail: gmail, kullanici_adi: kullanici, sifre: sifre }]);
 
       if (error) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Kayıt hatası: " + error.message;
         return;
       }
 
-      mesaj.style.color = "#4cd137";
+      mesaj.style.color = "#d6eefb";
       mesaj.textContent = "Kayıt başarılı! Şimdi sağ taraftan giriş yapabilirsin.";
     };
 
@@ -114,7 +476,7 @@
       const mesaj = document.getElementById("durumMesaji");
 
       if (!girisBilgisi || !sifre) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Kullanıcı adı/Gmail ve şifre gerekli.";
         return;
       }
@@ -127,21 +489,26 @@
         .maybeSingle();
 
       if (error) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Giriş hatası: " + error.message;
         return;
       }
 
       if (!data) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Bilgiler veya şifre hatalı.";
         return;
       }
+
+      await supabase
+        .from("uyeler")
+        .update({ son_gorulme: new Date().toISOString() })
+        .eq("kullanici_adi", data.kullanici_adi)
+        .catch(() => {});
 
       localStorage.setItem("aktifKullanici", data.kullanici_adi);
       window.location.href = "index.html";
     };
   </script>
-
 </body>
 </html>

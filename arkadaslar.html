@@ -9,58 +9,395 @@
       window.location.href = "uyelik.html";
     }
   </script>
-</head>
-<body style="background-color: #121212; color: #e0e0e0; font-family: Arial, sans-serif; margin: 0; padding: 0;">
+  <style>
+    @font-face {
+      font-family: 'HPFont';
+      src: url('font/hp.TTF') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
 
-  <header style="background-color: #181818; border-bottom: 2px solid #e50914; padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-    <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
-      <span style="font-size: 28px;">🎞️</span>
-      <span style="color: #e50914; font-size: 26px; font-weight: bold; letter-spacing: 0.5px;">Hd Film Mezarlığı</span>
-      <span style="font-size: 24px;">📼</span>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #karTuvali {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    body > *:not(#karTuvali) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .azkaban-yazi {
+      font-family: 'HPFont', serif;
+      color: #c2cdd4;
+      letter-spacing: 3px;
+      word-spacing: 6px;
+      text-shadow:
+        0 0 8px rgba(170, 190, 202, 0.28),
+        0 2px 2px rgba(255, 255, 255, 0.15),
+        0 4px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .ust-header {
+      background-color: #161a1d;
+      border-bottom: 1px solid rgba(194, 205, 212, 0.25);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      padding: 14px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .marka-link {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .marka-logo {
+      width: 120px;
+      height: auto;
+      display: block;
+    }
+
+    .marka-baslik {
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    .ust-nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .ust-nav a {
+      color: #c8d2d8;
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.2s ease;
+    }
+
+    .ust-nav a:hover,
+    .ust-nav a.aktif-sayfa {
+      color: #f2f7fa;
+      text-shadow: 0 0 8px rgba(194, 205, 212, 0.35);
+    }
+
+    .ana-kapsayici {
+      max-width: 880px;
+      margin: 35px auto;
+      padding: 0 20px 36px;
+    }
+
+    .buzlu-panel {
+      background-color: #171b1e;
+      padding: 22px;
+      border-radius: 8px;
+      border: 1px solid rgba(194, 205, 212, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      margin-bottom: 22px;
+    }
+
+    .buzlu-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 12px;
+      border-radius: 6px;
+      border: 1px solid #333c42;
+      background-color: #121517;
+      color: #e6ecef;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .buzlu-input:focus {
+      border-color: #9fb0ba;
+      box-shadow: 0 0 8px rgba(194, 205, 212, 0.2);
+    }
+
+    .buzlu-btn {
+      padding: 10px 18px;
+      background-color: #232c32;
+      color: #e6eff5;
+      border: 1px solid rgba(194, 205, 212, 0.35);
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .buzlu-btn:hover {
+      background-color: #2e3a42;
+      border-color: #c2cdd4;
+      color: #ffffff;
+    }
+
+    .buzlu-btn--hafif {
+      padding: 8px 14px;
+      background-color: #1b2024;
+      color: #c2cdd4;
+      border: 1px solid #353f46;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .buzlu-btn--hafif:hover {
+      background-color: #252c31;
+      color: #ffffff;
+      border-color: #9fb0ba;
+    }
+
+    .sayfa-baslik {
+      font-size: 32px;
+      margin: 0 0 6px 0;
+      line-height: 1.1;
+    }
+
+    .bolum-baslik {
+      font-size: 26px;
+      margin: 0 0 14px 0;
+      line-height: 1.15;
+    }
+
+    .arkadas-kart {
+      background-color: #121517;
+      border: 1px solid rgba(194, 205, 212, 0.2);
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .arkadas-kart:hover {
+      border-color: rgba(194, 205, 212, 0.45);
+      box-shadow: 0 0 12px rgba(170, 190, 202, 0.12);
+    }
+
+    .arkadas-sol {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .arkadas-ust-satir {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .durum-nokta {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .durum-nokta--cevrimici {
+      background-color: #bfe4f7;
+      box-shadow: 0 0 8px rgba(191, 228, 247, 0.85);
+    }
+
+    .durum-nokta--cevrimdisi {
+      background-color: #556169;
+    }
+
+    .durum-etiket {
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .durum-etiket--cevrimici {
+      color: #d6eefb;
+    }
+
+    .durum-etiket--cevrimdisi {
+      color: #97a4ad;
+      font-weight: normal;
+    }
+
+    .arkadas-sag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="karTuvali" aria-hidden="true"></canvas>
+
+  <header class="ust-header">
+    <a href="index.html" class="marka-link">
+      <img src="logo6.png" alt="Hd Film Mezarlığı Logosu" class="marka-logo">
+      <span class="azkaban-yazi marka-baslik">Hd Film Mezarlığı</span>
     </a>
 
-    <nav style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
-      <a href="index.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Ana Sayfa</a>
-      <a href="index.html#filmler" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Filmler</a>
-      <a href="arkadaslar.html" style="color: #e50914; text-decoration: none; font-weight: bold;">Arkadaşlar</a>
-      <a href="film-odasi.html" style="color: #e0e0e0; text-decoration: none; font-weight: bold;">Film Odası</a>
+    <nav class="ust-nav">
+      <a href="index.html">Ana Sayfa</a>
+      <a href="index.html#filmler">Filmler</a>
+      <a href="arkadaslar.html" class="aktif-sayfa">Arkadaşlar</a>
+      <a href="film-odasi.html">Film Odası</a>
     </nav>
   </header>
 
-  <div style="max-width: 850px; margin: 35px auto; padding: 0 20px;">
+  <div class="ana-kapsayici">
 
     <!-- ARKADAŞ İSTEĞİ GÖNDERME KUTUSU -->
-    <div style="background-color: #1a1a1a; padding: 24px; border-radius: 8px; border: 1px solid #2c2c2c; margin-bottom: 22px;">
+    <div class="buzlu-panel">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
         <div>
-          <h2 style="color: #e50914; margin: 0 0 6px 0;">Arkadaşlarım</h2>
-          <span style="color: #999999;">Aktif Hesap: </span>
-          <strong id="aktifKullaniciAdi" style="color: #ffffff;"></strong>
+          <h2 class="azkaban-yazi sayfa-baslik">Arkadaşlarım</h2>
+          <span style="color: #9aa7b0;">Aktif Hesap: </span>
+          <strong id="aktifKullaniciAdi" style="color: #edf3f7;"></strong>
         </div>
-        <button onclick="cikisYap()" style="padding: 8px 14px; background-color: #2b2b2b; color: #e0e0e0; border: 1px solid #444444; border-radius: 6px; cursor: pointer;">Çıkış Yap</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="karButonu" type="button" class="buzlu-btn--hafif">Kar Efekti: Açık</button>
+          <button onclick="cikisYap()" class="buzlu-btn--hafif">Çıkış Yap</button>
+        </div>
       </div>
 
       <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input type="text" id="arkadasAdiInput" placeholder="Arkadaşlık isteği göndermek istediğin kullanıcı adı..." style="flex: 1; min-width: 220px; padding: 11px; border-radius: 6px; border: 1px solid #333333; background-color: #121212; color: #e0e0e0;">
-        <button id="arkadasEkleBtn" onclick="istekGonder()" style="padding: 11px 20px; background-color: #e50914; color: #ffffff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">İstek Gönder</button>
+        <input type="text" id="arkadasAdiInput" placeholder="Arkadaşlık isteği göndermek istediğin kullanıcı adı..." class="buzlu-input">
+        <button id="arkadasEkleBtn" onclick="istekGonder()" class="buzlu-btn">İstek Gönder</button>
       </div>
 
       <p id="arkadasMesaji" style="margin: 12px 0 0 0; font-weight: bold;"></p>
     </div>
 
     <!-- SADECE ARKADAŞLAR SAYFASINDA GÖRÜNEN BİLDİRİMLER -->
-    <div style="background-color: #1a1a1a; padding: 22px; border-radius: 8px; border: 1px solid #2c2c2c; margin-bottom: 22px;">
-      <h3 style="color: #e50914; margin: 0 0 14px 0;">Bildirimler</h3>
+    <div class="buzlu-panel">
+      <h3 class="azkaban-yazi bolum-baslik">Bildirimler</h3>
       <div id="bildirimListesi" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
 
     <!-- KAYITLI ARKADAŞLAR LİSTESİ -->
-    <div style="background-color: #1a1a1a; padding: 22px; border-radius: 8px; border: 1px solid #2c2c2c;">
-      <h3 style="margin: 0 0 14px 0;">Kayıtlı Arkadaşların</h3>
-      <div id="arkadasListesi" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+    <div class="buzlu-panel" style="margin-bottom: 0;">
+      <h3 class="azkaban-yazi bolum-baslik">Kayıtlı Arkadaşların</h3>
+      <div id="arkadasListesi" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
 
   </div>
+
+  <script>
+    // Hafif kar / kırağı parçacık sistemi
+    (function () {
+      const tuval = document.getElementById("karTuvali");
+      const karButonu = document.getElementById("karButonu");
+      if (!tuval) return;
+
+      const ctx = tuval.getContext("2d");
+      const azaltilmisHareket = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let karAktif = !azaltilmisHareket;
+      let parcaciklar = [];
+      let animasyonId = null;
+
+      function boyutlandir() {
+        tuval.width = window.innerWidth;
+        tuval.height = window.innerHeight;
+        const hedefSayi = Math.min(42, Math.max(18, Math.floor((tuval.width * tuval.height) / 38000)));
+        parcaciklar = Array.from({ length: hedefSayi }, () => yeniParcacik(true));
+      }
+
+      function yeniParcacik(rastgeleY = false) {
+        return {
+          x: Math.random() * tuval.width,
+          y: rastgeleY ? Math.random() * tuval.height : -10,
+          yaricap: 1 + Math.random() * 2,
+          hizY: 0.35 + Math.random() * 0.65,
+          salinimGenislik: 0.25 + Math.random() * 0.55,
+          salinimHizi: 0.008 + Math.random() * 0.012,
+          aci: Math.random() * Math.PI * 2,
+          opaklik: 0.22 + Math.random() * 0.42
+        };
+      }
+
+      function ciz() {
+        ctx.clearRect(0, 0, tuval.width, tuval.height);
+        if (!karAktif) {
+          animasyonId = null;
+          return;
+        }
+
+        for (const p of parcaciklar) {
+          p.aci += p.salinimHizi;
+          p.y += p.hizY;
+          p.x += Math.sin(p.aci) * p.salinimGenislik;
+
+          if (p.y > tuval.height + 12) {
+            Object.assign(p, yeniParcacik(false));
+          }
+          if (p.x > tuval.width + 12) p.x = -10;
+          if (p.x < -12) p.x = tuval.width + 10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.yaricap, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220, 238, 250, ${p.opaklik})`;
+          ctx.fill();
+        }
+
+        animasyonId = requestAnimationFrame(ciz);
+      }
+
+      function butonMetniniGuncelle() {
+        if (karButonu) {
+          karButonu.textContent = karAktif ? "Kar Efekti: Açık" : "Kar Efekti: Kapalı";
+        }
+      }
+
+      if (karButonu) {
+        karButonu.addEventListener("click", () => {
+          karAktif = !karAktif;
+          butonMetniniGuncelle();
+          if (karAktif && !animasyonId) {
+            ciz();
+          } else if (!karAktif) {
+            ctx.clearRect(0, 0, tuval.width, tuval.height);
+          }
+        });
+      }
+
+      window.addEventListener("resize", boyutlandir);
+      boyutlandir();
+      butonMetniniGuncelle();
+      if (karAktif) {
+        ciz();
+      }
+    })();
+  </script>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -69,8 +406,52 @@
     const SUPABASE_ANON_KEY = "sb_publishable_KGdsdUVojFCOtQ-zunJOKg_ZpAP3VlU";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const aktif = localStorage.getItem("aktifKullanici") || "";
+    const aktif = (localStorage.getItem("aktifKullanici") || "").trim();
     document.getElementById("aktifKullaniciAdi").textContent = aktif;
+
+    let sonGorulmeSutunuVar = true;
+
+    async function kendiSonGorulmemiGuncelle() {
+      if (!aktif || !sonGorulmeSutunuVar) return;
+      const simdiIso = new Date().toISOString();
+      const { error } = await supabase
+        .from("uyeler")
+        .update({ son_gorulme: simdiIso })
+        .eq("kullanici_adi", aktif);
+
+      if (error && /son_gorulme|column/i.test(error.message || "")) {
+        sonGorulmeSutunuVar = false;
+      }
+    }
+
+    function sonGorulmeMetni(isoTarih) {
+      if (!isoTarih) return "Son görülme bilgisi yok";
+      const zaman = new Date(isoTarih).getTime();
+      if (Number.isNaN(zaman)) return "Son görülme bilgisi yok";
+
+      const farkSn = Math.max(0, Math.floor((Date.now() - zaman) / 1000));
+      if (farkSn < 60) return "Az önce çevrimiçiydi";
+      const farkDk = Math.floor(farkSn / 60);
+      if (farkDk < 60) return `${farkDk} dk önce görüldü`;
+      const farkSaat = Math.floor(farkDk / 60);
+      if (farkSaat < 24) return `${farkSaat} saat önce görüldü`;
+
+      const tarihStr = new Date(zaman).toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      return `Son giriş: ${tarihStr}`;
+    }
+
+    function cevrimiciMi(isoTarih) {
+      if (!isoTarih) return false;
+      const zaman = new Date(isoTarih).getTime();
+      if (Number.isNaN(zaman)) return false;
+      return (Date.now() - zaman) <= 90 * 1000;
+    }
 
     window.cikisYap = function () {
       localStorage.removeItem("aktifKullanici");
@@ -85,13 +466,13 @@
       const mesaj = document.getElementById("arkadasMesaji");
 
       if (!hedefAdi) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Bir kullanıcı adı yazmalısın.";
         return;
       }
 
       if (hedefAdi.toLowerCase() === aktif.toLowerCase()) {
-        mesaj.style.color = "#ff6b6b";
+        mesaj.style.color = "#d5dee4";
         mesaj.textContent = "Kendine arkadaşlık isteği gönderemezsin.";
         return;
       }
@@ -108,13 +489,13 @@
           .maybeSingle();
 
         if (uyeHatasi) {
-          mesaj.style.color = "#ff6b6b";
+          mesaj.style.color = "#d5dee4";
           mesaj.textContent = "Arama hatası: " + uyeHatasi.message;
           return;
         }
 
         if (!uyeVarMi) {
-          mesaj.style.color = "#ff6b6b";
+          mesaj.style.color = "#d5dee4";
           mesaj.textContent = "Böyle bir kayıtlı kullanıcı bulunamadı.";
           return;
         }
@@ -129,7 +510,7 @@
           .maybeSingle();
 
         if (zatenArkadas) {
-          mesaj.style.color = "#ff6b6b";
+          mesaj.style.color = "#c2cdd4";
           mesaj.textContent = aliciAdi + " zaten arkadaş listende.";
           return;
         }
@@ -142,7 +523,7 @@
           .maybeSingle();
 
         if (istekVarMi) {
-          mesaj.style.color = "#ff6b6b";
+          mesaj.style.color = "#c2cdd4";
           mesaj.textContent = aliciAdi + " kişisine zaten istek gönderdin.";
           return;
         }
@@ -152,13 +533,13 @@
           .insert([{ gonderen_kullanici: aktif, alici_kullanici: aliciAdi }]);
 
         if (ekleHatasi) {
-          mesaj.style.color = "#ff6b6b";
+          mesaj.style.color = "#d5dee4";
           mesaj.textContent = "İstek hatası: " + ekleHatasi.message;
           return;
         }
 
         document.getElementById("arkadasAdiInput").value = "";
-        mesaj.style.color = "#4cd137";
+        mesaj.style.color = "#d6eefb";
         mesaj.textContent = aliciAdi + " kullanıcısına arkadaşlık isteği gönderildi!";
       } finally {
         buton.disabled = false;
@@ -177,19 +558,19 @@
         .eq("alici_kullanici", aktif);
 
       if (error) {
-        liste.innerHTML = "<span style='color: #ff6b6b;'>Bildirimler yüklenemedi.</span>";
+        liste.innerHTML = "<span style='color: #c2cdd4;'>Bildirimler yüklenemedi.</span>";
         return;
       }
 
       if (!data || data.length === 0) {
-        liste.innerHTML = "<span style='color: #888888;'>Yeni arkadaşlık bildirimin yok.</span>";
+        liste.innerHTML = "<span style='color: #8a969e;'>Yeni arkadaşlık bildirimin yok.</span>";
         return;
       }
 
       data.forEach((istek) => {
         const satir = document.createElement("div");
-        satir.style.backgroundColor = "#121212";
-        satir.style.border = "1px solid #333333";
+        satir.style.backgroundColor = "#121517";
+        satir.style.border = "1px solid rgba(194, 205, 212, 0.18)";
         satir.style.padding = "12px 14px";
         satir.style.borderRadius = "6px";
         satir.style.display = "flex";
@@ -200,6 +581,7 @@
 
         const yazi = document.createElement("span");
         yazi.textContent = "🔔 " + istek.gonderen_kullanici + " sizinle arkadaş olmak istiyor.";
+        yazi.style.color = "#e3ecf2";
 
         const butonGrubu = document.createElement("div");
         butonGrubu.style.display = "flex";
@@ -207,24 +589,14 @@
 
         const kabulBtn = document.createElement("button");
         kabulBtn.textContent = "Kabul Et";
+        kabulBtn.className = "buzlu-btn";
         kabulBtn.style.padding = "7px 12px";
-        kabulBtn.style.backgroundColor = "#2ecc71";
-        kabulBtn.style.color = "#121212";
-        kabulBtn.style.border = "none";
-        kabulBtn.style.borderRadius = "5px";
-        kabulBtn.style.fontWeight = "bold";
-        kabulBtn.style.cursor = "pointer";
         kabulBtn.onclick = () => istegiYanitla(istek.id, istek.gonderen_kullanici, true);
 
         const reddetBtn = document.createElement("button");
         reddetBtn.textContent = "Reddet";
+        reddetBtn.className = "buzlu-btn--hafif";
         reddetBtn.style.padding = "7px 12px";
-        reddetBtn.style.backgroundColor = "#e50914";
-        reddetBtn.style.color = "#ffffff";
-        reddetBtn.style.border = "none";
-        reddetBtn.style.borderRadius = "5px";
-        reddetBtn.style.fontWeight = "bold";
-        reddetBtn.style.cursor = "pointer";
         reddetBtn.onclick = () => istegiYanitla(istek.id, istek.gonderen_kullanici, false);
 
         butonGrubu.appendChild(kabulBtn);
@@ -266,6 +638,27 @@
       await arkadaslariGetir();
     };
 
+    async function uyeleriSorgula(isimler) {
+      if (sonGorulmeSutunuVar) {
+        const res = await supabase
+          .from("uyeler")
+          .select("kullanici_adi, aktif_oda_id, aktif_oda_adi, son_gorulme")
+          .in("kullanici_adi", isimler);
+
+        if (!res.error) return res.data || [];
+        if (/son_gorulme|column/i.test(res.error.message || "")) {
+          sonGorulmeSutunuVar = false;
+        }
+      }
+
+      const fallback = await supabase
+        .from("uyeler")
+        .select("kullanici_adi, aktif_oda_id, aktif_oda_adi")
+        .in("kullanici_adi", isimler);
+
+      return fallback.data || [];
+    }
+
     async function arkadaslariGetir() {
       const liste = document.getElementById("arkadasListesi");
       liste.innerHTML = "";
@@ -276,84 +669,119 @@
         .eq("sahip_kullanici", aktif);
 
       if (!arkadasKayitlari || arkadasKayitlari.length === 0) {
-        liste.innerHTML = "<span style='color: #888888;'>Henüz arkadaşın yok.</span>";
+        liste.innerHTML = "<span style='color: #8a969e;'>Henüz arkadaşın yok.</span>";
         return;
       }
 
       const isimler = arkadasKayitlari.map((item) => item.arkadas_kullanici);
+      const uyelerBilgi = await uyeleriSorgula(isimler);
 
-      const { data: uyelerBilgi } = await supabase
-        .from("uyeler")
-        .select("kullanici_adi, aktif_oda_id, aktif_oda_adi")
-        .in("kullanici_adi", isimler);
-
-      const odaHaritasi = {};
-      (uyelerBilgi || []).forEach((u) => {
-        odaHaritasi[u.kullanici_adi] = {
+      const uyeHaritasi = {};
+      uyelerBilgi.forEach((u) => {
+        uyeHaritasi[u.kullanici_adi] = {
           odaId: u.aktif_oda_id,
-          odaAdi: u.aktif_oda_adi
+          odaAdi: u.aktif_oda_adi,
+          sonGorulme: u.son_gorulme || null
         };
       });
 
       arkadasKayitlari.forEach((item) => {
+        const bilgi = uyeHaritasi[item.arkadas_kullanici] || {};
+        const online = cevrimiciMi(bilgi.sonGorulme);
+
         const kart = document.createElement("div");
-        kart.style.backgroundColor = "#121212";
-        kart.style.border = "1px solid #333333";
-        kart.style.padding = "8px 14px";
-        kart.style.borderRadius = "20px";
-        kart.style.display = "inline-flex";
-        kart.style.alignItems = "center";
-        kart.style.gap = "8px";
-        kart.style.flexWrap = "wrap";
+        kart.className = "arkadas-kart";
 
-        const adSpan = document.createElement("span");
-        adSpan.textContent = "👤 " + item.arkadas_kullanici;
-        kart.appendChild(adSpan);
+        const sol = document.createElement("div");
+        sol.className = "arkadas-sol";
 
-        const odaBilgi = odaHaritasi[item.arkadas_kullanici];
-        if (odaBilgi && odaBilgi.odaId) {
+        const ustSatir = document.createElement("div");
+        ustSatir.className = "arkadas-ust-satir";
+
+        const nokta = document.createElement("span");
+        nokta.className = "durum-nokta " + (online ? "durum-nokta--cevrimici" : "durum-nokta--cevrimdisi");
+        ustSatir.appendChild(nokta);
+
+        const adSpan = document.createElement("strong");
+        adSpan.textContent = item.arkadas_kullanici;
+        adSpan.style.color = "#edf4f8";
+        ustSatir.appendChild(adSpan);
+
+        const durumSpan = document.createElement("span");
+        durumSpan.className = "durum-etiket " + (online ? "durum-etiket--cevrimici" : "durum-etiket--cevrimdisi");
+        durumSpan.textContent = online ? "• Çevrimiçi" : `• ${sonGorulmeMetni(bilgi.sonGorulme)}`;
+        ustSatir.appendChild(durumSpan);
+
+        if (bilgi.odaId) {
           const odaRozet = document.createElement("span");
-          odaRozet.textContent = "🎬 " + (odaBilgi.odaAdi || "Film Odası");
-          odaRozet.style.color = "#4cd137";
+          odaRozet.textContent = "🎬 " + (bilgi.odaAdi || "Film Odası");
+          odaRozet.style.color = "#c2cdd4";
           odaRozet.style.fontSize = "12px";
           odaRozet.style.fontWeight = "bold";
-          kart.appendChild(odaRozet);
+          ustSatir.appendChild(odaRozet);
+        }
 
+        sol.appendChild(ustSatir);
+
+        if (online && bilgi.sonGorulme) {
+          const altBilgi = document.createElement("span");
+          altBilgi.textContent = sonGorulmeMetni(bilgi.sonGorulme);
+          altBilgi.style.fontSize = "12px";
+          altBilgi.style.color = "#9aa7b0";
+          sol.appendChild(altBilgi);
+        }
+
+        const sag = document.createElement("div");
+        sag.className = "arkadas-sag";
+
+        if (bilgi.odaId) {
           const katilBtn = document.createElement("button");
           katilBtn.textContent = "Odaya Katıl";
-          katilBtn.style.padding = "3px 10px";
-          katilBtn.style.backgroundColor = "#e50914";
-          katilBtn.style.color = "#ffffff";
-          katilBtn.style.border = "none";
-          katilBtn.style.borderRadius = "12px";
+          katilBtn.className = "buzlu-btn";
+          katilBtn.style.padding = "6px 12px";
           katilBtn.style.fontSize = "12px";
-          katilBtn.style.fontWeight = "bold";
-          katilBtn.style.cursor = "pointer";
           katilBtn.onclick = () => {
-            window.location.href = "film-odasi.html?oda=" + odaBilgi.odaId;
+            window.location.href = "film-odasi.html?oda=" + bilgi.odaId;
           };
-          kart.appendChild(katilBtn);
+          sag.appendChild(katilBtn);
         }
 
         const silBtn = document.createElement("button");
         silBtn.textContent = "Arkadaşı Sil";
-        silBtn.style.padding = "3px 8px";
-        silBtn.style.backgroundColor = "#2b2b2b";
-        silBtn.style.color = "#ff6b6b";
-        silBtn.style.border = "1px solid #444444";
-        silBtn.style.borderRadius = "12px";
+        silBtn.className = "buzlu-btn--hafif";
+        silBtn.style.padding = "6px 12px";
         silBtn.style.fontSize = "12px";
-        silBtn.style.cursor = "pointer";
         silBtn.onclick = () => arkadasiSil(item.arkadas_kullanici);
+        sag.appendChild(silBtn);
 
-        kart.appendChild(silBtn);
+        kart.appendChild(sol);
+        kart.appendChild(sag);
         liste.appendChild(kart);
       });
     }
 
-    bildirimleriGetir();
-    arkadaslariGetir();
-  </script>
+    window.addEventListener("pagehide", () => {
+      if (!aktif || !sonGorulmeSutunuVar) return;
+      fetch(`${SUPABASE_URL}/rest/v1/uyeler?kullanici_adi=eq.${encodeURIComponent(aktif)}`, {
+        method: "PATCH",
+        keepalive: true,
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({ son_gorulme: new Date().toISOString() })
+      }).catch(() => {});
+    });
 
+    await kendiSonGorulmemiGuncelle();
+    await bildirimleriGetir();
+    await arkadaslariGetir();
+
+    setInterval(async () => {
+      await kendiSonGorulmemiGuncelle();
+      await arkadaslariGetir();
+    }, 30000);
+  </script>
 </body>
 </html>
