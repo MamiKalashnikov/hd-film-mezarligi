@@ -9,153 +9,585 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hd Film Mezarlığı</title>
+    <title>Hd Film Mezarligi</title>
     <style>
+  @font-face {
+    font-family: 'HPFont';
+    src: url('font/hp.TTF') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+  }
+
+  body {
+    background-color: #121212;
+    color: #e0e0e0;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 16px 20px 32px;
+    position: relative;
+  }
+
+  /* Sayfa geneline yayılan hafif kar / kırağı parçacık tuvali */
+  #karTuvali {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.72;
+  }
+
+  /* İçerik katmanlarının kar tanelerinin üzerinde temiz kalması */
+  body > *:not(#karTuvali) {
+    position: relative;
+    z-index: 2;
+  }
+
+  .ust-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 12px;
+  }
+
+  .logo-gorsel {
+    width: 220px;
+    height: auto;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .azkaban-yazi {
+    font-family: 'HPFont', serif;
+    color: #c2cdd4;
+    letter-spacing: 3px;
+    word-spacing: 6px;
+    text-shadow:
+      0 0 8px rgba(170, 190, 202, 0.28),
+      0 2px 2px rgba(255, 255, 255, 0.15),
+      0 4px 10px rgba(0, 0, 0, 0.95);
+  }
+
+  .hp-baslik {
+    font-size: 62px;
+    line-height: 1;
+    display: inline-block;
+  }
+
+  .hp-alt-baslik {
+    font-size: 38px;
+    line-height: 1.2;
+    margin-top: 25px;
+    margin-bottom: 15px;
+  }
+
+  .ust-menu a {
+    color: #d6dee4;
+    text-decoration: none;
+    margin-right: 16px;
+    transition: color 0.2s ease;
+  }
+
+  .ust-menu a:hover {
+    color: #ffffff;
+  }
+
+  .kontrol-satiri {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+  }
+
+  #aramaKutusu {
+    width: 300px;
+    max-width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #333c42;
+    background-color: #1a1d20;
+    color: #e6ecef;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #aramaKutusu:focus {
+    border-color: #9fb0ba;
+    box-shadow: 0 0 8px rgba(194, 205, 212, 0.2);
+  }
+
+  .filtre-btn {
+    background-color: #1a1d20;
+    color: #c2cdd4;
+    border: 1px solid #333c42;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .filtre-btn:hover,
+  .filtre-btn.aktif {
+    background-color: #273036;
+    color: #f0f5f8;
+    border-color: #9fb0ba;
+  }
+
   .film-karti {
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+    width: 180px;
+    margin-left: 15px;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
     border-radius: 6px;
     overflow: hidden;
+    border: 1px solid rgba(194, 205, 212, 0.16);
+    background-color: #0e1317;
   }
+
+  .film-karti img {
+    display: block;
+    transition: filter 0.3s ease;
+  }
+
+  /* Yalnızca yan ve dış kenarlardan içeri doğru buzlanma / kırağı (ortası net kalır) */
+  .film-karti::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(224, 242, 255, 0.58) 0%,
+        rgba(184, 216, 238, 0.28) 14%,
+        transparent 34%,
+        transparent 66%,
+        rgba(184, 216, 238, 0.28) 86%,
+        rgba(224, 242, 255, 0.58) 100%
+      ),
+      radial-gradient(
+        ellipse at center,
+        transparent 48%,
+        rgba(180, 212, 234, 0.22) 76%,
+        rgba(222, 241, 255, 0.52) 100%
+      );
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Kenar buzlanması ve donmuş çerçeve parlaklığı */
+  .film-karti::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    box-shadow:
+      inset 14px 0 18px -6px rgba(226, 244, 255, 0.55),
+      inset -14px 0 18px -6px rgba(226, 244, 255, 0.55),
+      inset 0 12px 16px -6px rgba(226, 244, 255, 0.42),
+      inset 0 -12px 16px -6px rgba(226, 244, 255, 0.42);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.3s ease;
+  }
+
+  .film-karti h3 {
+    z-index: 4;
+  }
+
   .film-karti:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px rgba(229, 9, 20, 0.75);
+    transform: translateY(-3px) scale(1.02);
+    border-color: rgba(224, 243, 255, 0.88);
+    box-shadow:
+      0 0 18px rgba(188, 220, 240, 0.42),
+      0 8px 22px rgba(0, 0, 0, 0.75);
+  }
+
+  .film-karti:hover::before,
+  .film-karti:hover::after {
+    opacity: 1;
+  }
+
+  #sonucYokMesaji {
+    display: none;
+    margin: 18px 0 18px 15px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    background-color: #181b1e;
+    border: 1px solid #2e363c;
+    color: #c2cdd4;
+    font-size: 15px;
+  }
+
+  .alt-bolum {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #333333;
+    color: #b7c2c9;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .alt-aksiyonlar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cikis-btn {
+    background: transparent;
+    color: #c2cdd4;
+    border: 1px solid #3a444b;
+    border-radius: 6px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .cikis-btn:hover {
+    border-color: #c2cdd4;
+    color: #ffffff;
+    background-color: rgba(194, 205, 212, 0.08);
   }
 </style>
 </head>
-<body style="background-color: #121212; color: #e0e0e0; font-family: Arial, sans-serif;">
+<body>
+  <canvas id="karTuvali" aria-hidden="true"></canvas>
 
-    <a href="index.html" style="text-decoration: none;">
-        <img src="logo.png" alt="Hd Film Mezarlığı Logosu" style="width: 300px; vertical-align:
-         middle;margin-left: -50px; margin-right: -50px;">
-        <strong style="font-size: 50px; color: #e50914; vertical-align: middle;">Hd Film Mezarlığı</strong>
+    <a href="index.html" class="ust-bar" style="text-decoration: none;">
+        <img src="logo6.png" alt="Hd Film Mezarlığı Logosu" class="logo-gorsel">
+        <strong class="azkaban-yazi hp-baslik">Hd Film Mezarligi</strong>
     </a>
-<p>
-    <a href="index.html" style="color: #e0e0e0; text-decoration: none; margin-right: 15px;">Ana Sayfa</a>
-    <a href="#filmler" style="color: #e0e0e0; text-decoration: none; margin-right: 15px;">Filmler</a>
-    <a href="#kategoriler" style="color: #e0e0e0; text-decoration: none; margin-right: 15px;">Kategoriler</a>
-    <a href="#iletisim" style="color: #e0e0e0; text-decoration: none; margin-right: 15px;">İletişim</a>
-    <a href="film-odasi.html" style="color: #e0e0e0; text-decoration: none; margin-right: 15px;">Film Odası</a>
-    <a href="arkadaslar.html" style="color: #e0e0e0; text-decoration: none; margin-right: 15px; font-weight: bold;">Arkadaşlar</a>
+
+<p class="ust-menu">
+    <a href="index.html">Ana Sayfa</a>
+    <a href="#filmler">Filmler</a>
+    <a href="#kategoriler">Kategoriler</a>
+    <a href="#iletisim">İletişim</a>
+    <a href="film-odasi.html">Film Odası</a>
+    <a href="arkadaslar.html" style="font-weight: bold;">Arkadaşlar</a>
 </p>
 
-<div style="margin: 15px 0;">
-  <input type="text" id="aramaKutusu" placeholder="Film ara..." style="width: 300px; padding: 10px; border-radius: 6px; border: 1px solid #333333; background-color: #1a1a1a; color: #e0e0e0; font-size: 15px;">
+<div id="kategoriler" class="kontrol-satiri">
+  <input type="text" id="aramaKutusu" placeholder="Film ara...">
+  <button type="button" class="filtre-btn aktif" data-bolum="hepsi">Tümü</button>
+  <button type="button" class="filtre-btn" data-bolum="one-cikan">Öne Çıkan Filmler</button>
+  <button type="button" class="filtre-btn" data-bolum="yilbasi">Yılbaşı Köşesi</button>
 </div>
 
 <hr style="border-color: #333333;">
-<h2 id="filmler" style="color: #e50914;">Öne Çıkan Filmler</h2>
-<div style="display: flex; gap: 20px; flex-wrap: wrap;">
-  <a href="harry-potter-1.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="harry potter1.jpg" alt="Harry Potter ve Felsefe Taşı" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Felsefe Taşı (2001)</h3>
-    </div>
-  </a>
 
-  <a href="harry-potter-2.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="harry potter2_.jpg" alt="Harry Potter ve Sırlar Odası" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Sırlar Odası (2002)</h3>
-    </div>
-  </a>
-  <a href="harry-potter-3.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="harry potter3.jpg" alt="Harry Potter Ve Azkaban Tutsağı" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Azkaban Tutsağı (2004)</h3>
-    </div>
-  </a>
-  <a href="harry-potter-4.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="harry potter4.jpg" alt="Harry Potter ve Ateş Kadehi" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Ateş Kadehi (2005)</h3>
-    </div>
+<div id="bolumOneCikan" data-bolum-grubu="one-cikan">
+  <h2 id="filmler" class="azkaban-yazi hp-alt-baslik">Öne Çıkan Filmler</h2>
+  <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    <a href="harry-potter-1.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="harry potter1.jpg" alt="Harry Potter ve Felsefe Taşı" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Felsefe Taşı (2001)</h3>
+      </div>
     </a>
+
+    <a href="harry-potter-2.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="harry potter2_.jpg" alt="Harry Potter ve Sırlar Odası" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Sırlar Odası (2002)</h3>
+      </div>
+    </a>
+
+    <a href="harry-potter-3.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="harry potter3.jpg" alt="Harry Potter Ve Azkaban Tutsağı" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Azkaban Tutsağı (2004)</h3>
+      </div>
+    </a>
+
+    <a href="harry-potter-4.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="harry potter4.jpg" alt="Harry Potter ve Ateş Kadehi" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Ateş Kadehi (2005)</h3>
+      </div>
+    </a>
+
     <a href="harry-potter-5.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="harry potter5.jpg" alt="Harry Potter ve Zümrüdü Anka Yoldaşlığı" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Zümrüdü Anka Yoldaşlığı (2007)</h3>
-    </div>
-  </a>
+      <div class="film-karti">
+        <img src="harry potter5.jpg" alt="Harry Potter ve Zümrüdü Anka Yoldaşlığı" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Zümrüdü Anka Yoldaşlığı (2007)</h3>
+      </div>
+    </a>
+  </div>
+
+  <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 25px;">
+    <a href="harry-potter-6.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="harry potter6.jpg" alt="Harry Potter ve Melez Prens" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff;">Harry Potter ve Melez Prens</h3>
+      </div>
+    </a>
+
+    <a href="harry-potter-7.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="harry potter7.jpg" alt="Harry Potter ve Ölüm Yadigarları 1" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Ölüm Yadigarları 1 (2010)</h3>
+      </div>
+    </a>
+
+    <a href="harry-potter-8.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="harry potter8.jpg" alt="Harry Potter ve Ölüm Yadigarları 2" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Ölüm Yadigarları 2 (2011)</h3>
+      </div>
+    </a>
+
+    <a href="yüzüklerin-efendisi-1.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="yüzüklerin efendisi1.jpg" alt="Yüzüklerin Efendisi:Yüzük Kardeşliği" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Yüzüklerin Efendisi: Yüzük Kardeşliği (2001)</h3>
+      </div>
+    </a>
+
+    <a href="yüzüklerin-efendisi-2.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="yüzüklerinefendisi2.jpg" alt="Yüzüklerin Efendisi:İki Kule" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Yüzüklerin Efendisi: İki Kule (2002)</h3>
+      </div>
+    </a>
+
+    <a href="yüzüklerin-efendisi-3.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="yüzüklerin efendisi3.jpg" alt="Yüzüklerin Efendisi:Kralın Dönüşü" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Yüzüklerin Efendisi: Kralın Dönüşü (2003)</h3>
+      </div>
+    </a>
+
+    <a href="hobbit-1.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="hobbit 1.jpeg" alt="Hobbit:Beklenmedik Yolculuk" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Hobbit: Beklenmedik Yolculuk (2012)</h3>
+      </div>
+    </a>
+
+    <a href="hobbit-2.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="hobbit 2.jpeg" alt="Hobbit: Smaug'un Çorak Toprakları (2013):" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Hobbit: Smaug'un Çorak Toprakları (2013)</h3>
+      </div>
+    </a>
+
+    <a href="hobbit-3.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="hobbit 3.jpg" alt="Hobbit: Beş Ordunun Savaşı (2014)" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Hobbit: Beş Ordunun Savaşı (2014)</h3>
+      </div>
+    </a>
+
+    <a href="en-uzun-mesafe.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="en uzun mesafe.jpg" alt="en uzun mesafe" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">En Uzun Mesafe (The Longest Yard) (2005)</h3>
+      </div>
+    </a>
+  </div>
 </div>
-<div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 25px;">
-  <a href="harry-potter-6.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="harry potter6.jpg" alt="Harry Potter ve Melez Prens" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff;">Harry Potter ve Melez Prens</h3>
-    </div>
-  </a>
-   <a href="harry-potter-7.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="harry potter7.jpg" alt="Harry Potter ve Ölüm Yadigarları 1" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Ölüm Yadigarları 1 (2010)</h3>
-    </div>
-  </a>
-  <a href="harry-potter-8.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="harry potter8.jpg" alt="Harry Potter ve Ölüm Yadigarları 2" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Harry Potter ve Ölüm Yadigarları 2 (2011)</h3>
-    </div>
-  </a>
-  <a href="yüzüklerin-efendisi-1.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="yüzüklerin efendisi1.jpg" alt="Yüzüklerin Efendisi:Yüzük Kardeşliği" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Yüzüklerin Efendisi: Yüzük Kardeşliği (2001)</h3>
-    </div>
-  </a>
-  <a href="yüzüklerin-efendisi-2.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="yüzüklerinefendisi2.jpg" alt="Yüzüklerin Efendisi:İki Kule" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Yüzüklerin Efendisi: İki Kule (2002)</h3>
-    </div>
-  </a>
-  <a href="yüzüklerin-efendisi-3.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="yüzüklerin efendisi3.jpg" alt="Yüzüklerin Efendisi:Kralın Dönüşü" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Yüzüklerin Efendisi: Kralın Dönüşü (2003)</h3>
-    </div>
-  </a>
-   <a href="hobbit-1.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="hobbit 1.jpeg" alt="Hobbit:Beklenmedik Yolculuk" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Hobbit: Beklenmedik Yolculuk (2012)</h3>
-    </div>
-  </a>
-  <a href="hobbit-2.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="hobbit 2.jpeg" alt="Hobbit: Smaug'un Çorak Toprakları (2013):" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Hobbit: Smaug'un Çorak Toprakları (2013)</h3>
-    </div>
-  </a>
-  <a href="hobbit-3.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="hobbit 3.jpg" alt="Hobbit: Beş Ordunun Savaşı (2014)" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Hobbit: Beş Ordunun Savaşı (2014)</h3>
-    </div>
-  </a>
-  <a href="en-uzun-mesafe.html" style="text-decoration: none; color: inherit;">
-    <div class="film-karti" style="position: relative; width: 180px; margin-left: 15px;">
-      <img src="en uzun mesafe.jpg" alt="en uzun mesafe" style="width: 180px; height: 265px; object-fit: cover;">
-      <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">En Uzun Mesafe (The Longest Yard) (2005)</h3>
-    </div>
-  </a>
+
+<div id="bolumYilbasi" data-bolum-grubu="yilbasi">
+  <h2 id="yilbasi-kosesi" class="azkaban-yazi hp-alt-baslik">☃️Yılbaşı Köşesi🎄</h2>
+  <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    <a href="evde-tekbasına-1.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="evde tekbasına1.jpg" alt="A young boy with his hands on his shocked face, framed against a dark blue poster background with two worried men behind him and a red Home Alone title above. Text reads From John Hughes, Home Alone, and A Family Comedy Without the Family. The tone is humorous and suspenseful." style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Evde Tek Başına 1 (1990)</h3>
+      </div>
+    </a>
+
+    <a href="evde-tekbasına-2.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="evde tekbasına2.jpg" alt="A young boy with his hands on his shocked face, framed against a dark blue poster background with two worried men behind him and a red Home Alone title above. Text reads From John Hughes, Home Alone, and A Family Comedy Without the Family. The tone is humorous and suspenseful." style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Evde Tek Başına 2:New York'ta Kayboldu (1992)</h3>
+      </div>
+    </a>
+
+    <a href="beyaz-geceler.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="Beyaz Geceler.jpg" alt="Beyaz Geceler Filmi" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Beyaz Geceler Dostoyevski (1957)</h3>
+      </div>
+    </a>
+
+    <a href="tesadüf.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="tesadüf.jpg" alt="Tesadüf Filmi" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">Tesadüf Serendipity (2001)</h3>
+      </div>
+    </a>
+
+    <a href="A-Boy-Called-Christmast.html" style="text-decoration: none; color: inherit;">
+      <div class="film-karti">
+        <img src="A boy called.jpg" alt="A.B.C Filmi" style="width: 180px; height: 265px; object-fit: cover;">
+        <h3 style="position: absolute; bottom: 10px; left: 10px; margin: 0; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.7); padding: 4px 6px;">A Boy Called Christmas (2021)</h3>
+      </div>
+    </a>
+  </div>
 </div>
+
+<div id="sonucYokMesaji">Aradığınız kriterlere uygun film bulunamadı.</div>
+
+<footer id="iletisim" class="alt-bolum">
+  <div>HD Film Mezarlığı • Kişisel &amp; Arkadaş Arşivi</div>
+  <div class="alt-aksiyonlar">
+    <button type="button" id="karButonu" class="cikis-btn">Kar Efekti: Açık</button>
+    <button type="button" id="cikisBtn" class="cikis-btn">Oturumu Kapat</button>
+  </div>
+</footer>
 
 <script>
-  document.getElementById("aramaKutusu").addEventListener("input", function() {
-    let aranan = this.value.toLowerCase();
-    let kartlar = document.querySelectorAll(".film-karti");
+  const aramaKutusu = document.getElementById("aramaKutusu");
+  const filtreButonlari = document.querySelectorAll(".filtre-btn");
+  const bolumGruplari = document.querySelectorAll("[data-bolum-grubu]");
+  const sonucYokMesaji = document.getElementById("sonucYokMesaji");
 
-    kartlar.forEach(function(kart) {
-      let filmAdi = kart.querySelector("h3").textContent.toLowerCase();
-      let link = kart.parentElement;
+  let aktifBolum = "hepsi";
 
-      if (filmAdi.includes(aranan)) {
-        link.style.display = "block";
-      } else {
-        link.style.display = "none";
-      }
+  function filmleriFiltrele() {
+    const aranan = aramaKutusu.value.toLowerCase().trim();
+    let gorunenKartSayisi = 0;
+
+    bolumGruplari.forEach((grup) => {
+      const grupAdi = grup.getAttribute("data-bolum-grubu");
+      const bolumAcik = aktifBolum === "hepsi" || aktifBolum === grupAdi;
+      const kartlar = grup.querySelectorAll(".film-karti");
+      let gruptaGorunen = 0;
+
+      kartlar.forEach((kart) => {
+        const filmAdi = kart.querySelector("h3").textContent.toLowerCase();
+        const link = kart.parentElement;
+        const eslesiyor = bolumAcik && filmAdi.includes(aranan);
+
+        link.style.display = eslesiyor ? "block" : "none";
+        if (eslesiyor) {
+          gruptaGorunen++;
+          gorunenKartSayisi++;
+        }
+      });
+
+      grup.style.display = bolumAcik && gruptaGorunen > 0 ? "block" : "none";
+    });
+
+    sonucYokMesaji.style.display = gorunenKartSayisi === 0 ? "block" : "none";
+  }
+
+  aramaKutusu.addEventListener("input", filmleriFiltrele);
+
+  filtreButonlari.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filtreButonlari.forEach((b) => b.classList.remove("aktif"));
+      btn.classList.add("aktif");
+      aktifBolum = btn.getAttribute("data-bolum");
+      filmleriFiltrele();
     });
   });
+
+  document.getElementById("cikisBtn").addEventListener("click", () => {
+    localStorage.removeItem("aktifKullanici");
+    window.location.href = "uyelik.html";
+  });
+
+  // Hafif ve sade kar / kırağı parçacık sistemi
+  (function () {
+    const tuval = document.getElementById("karTuvali");
+    const karButonu = document.getElementById("karButonu");
+    if (!tuval) return;
+
+    const ctx = tuval.getContext("2d");
+    const azaltilmisHareket = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let karAktif = !azaltilmisHareket;
+    let parcaciklar = [];
+    let animasyonId = null;
+
+    function boyutlandir() {
+      tuval.width = window.innerWidth;
+      tuval.height = window.innerHeight;
+      const hedefSayi = Math.min(42, Math.max(18, Math.floor((tuval.width * tuval.height) / 38000)));
+      parcaciklar = Array.from({ length: hedefSayi }, () => yeniParcacik(true));
+    }
+
+    function yeniParcacik(rastgeleY = false) {
+      return {
+        x: Math.random() * tuval.width,
+        y: rastgeleY ? Math.random() * tuval.height : -10,
+        yaricap: 1 + Math.random() * 2,
+        hizY: 0.35 + Math.random() * 0.65,
+        salinimGenislik: 0.25 + Math.random() * 0.55,
+        salinimHizi: 0.008 + Math.random() * 0.012,
+        aci: Math.random() * Math.PI * 2,
+        opaklik: 0.22 + Math.random() * 0.42
+      };
+    }
+
+    function ciz() {
+      ctx.clearRect(0, 0, tuval.width, tuval.height);
+
+      if (!karAktif) {
+        animasyonId = null;
+        return;
+      }
+
+      for (const p of parcaciklar) {
+        p.aci += p.salinimHizi;
+        p.y += p.hizY;
+        p.x += Math.sin(p.aci) * p.salinimGenislik;
+
+        if (p.y > tuval.height + 12) {
+          Object.assign(p, yeniParcacik(false));
+        }
+        if (p.x > tuval.width + 12) p.x = -10;
+        if (p.x < -12) p.x = tuval.width + 10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.yaricap, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(220, 238, 250, ${p.opaklik})`;
+        ctx.fill();
+      }
+
+      animasyonId = requestAnimationFrame(ciz);
+    }
+
+    function butonMetniniGuncelle() {
+      if (karButonu) {
+        karButonu.textContent = karAktif ? "Kar Efekti: Açık" : "Kar Efekti: Kapalı";
+      }
+    }
+
+    if (karButonu) {
+      karButonu.addEventListener("click", () => {
+        karAktif = !karAktif;
+        butonMetniniGuncelle();
+        if (karAktif && !animasyonId) {
+          ciz();
+        } else if (!karAktif) {
+          ctx.clearRect(0, 0, tuval.width, tuval.height);
+        }
+      });
+    }
+
+    window.addEventListener("resize", boyutlandir);
+    boyutlandir();
+    butonMetniniGuncelle();
+    if (karAktif) {
+      ciz();
+    }
+  })();
 </script>
 </body>
 </html>
