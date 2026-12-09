@@ -481,34 +481,48 @@
         return;
       }
 
-      const { data, error } = await supabase
-        .from("uyeler")
-        .select("*")
-        .or(`kullanici_adi.eq.${girisBilgisi},gmail.eq.${girisBilgisi}`)
-        .eq("sifre", sifre)
-        .maybeSingle();
+      try {
+        const { data, error } = await supabase
+          .from("uyeler")
+          .select("*")
+          .or(`kullanici_adi.eq.${girisBilgisi},gmail.eq.${girisBilgisi}`)
+          .eq("sifre", sifre)
+          .maybeSingle();
 
-      if (error) {
+        if (error) {
+          mesaj.style.color = "#d5dee4";
+          mesaj.textContent = "Giriş hatası: " + error.message;
+          return;
+        }
+
+        if (!data) {
+          mesaj.style.color = "#d5dee4";
+          mesaj.textContent = "Bilgiler veya şifre hatalı.";
+          return;
+        }
+
+        try {
+          await supabase
+            .from("uyeler")
+            .update({ son_gorulme: new Date().toISOString() })
+            .eq("kullanici_adi", data.kullanici_adi);
+        } catch (guncellemeHatasi) {
+          console.warn("son_gorulme güncellenemedi:", guncellemeHatasi);
+        }
+
+        localStorage.setItem("aktifKullanici", data.kullanici_adi);
+        window.location.href = "index.html";
+      } catch (err) {
         mesaj.style.color = "#d5dee4";
-        mesaj.textContent = "Giriş hatası: " + error.message;
-        return;
+        mesaj.textContent = "Beklenmeyen bir hata oluştu: " + (err?.message || err);
       }
-
-      if (!data) {
-        mesaj.style.color = "#d5dee4";
-        mesaj.textContent = "Bilgiler veya şifre hatalı.";
-        return;
-      }
-
-      await supabase
-        .from("uyeler")
-        .update({ son_gorulme: new Date().toISOString() })
-        .eq("kullanici_adi", data.kullanici_adi)
-        .catch(() => {});
-
-      localStorage.setItem("aktifKullanici", data.kullanici_adi);
-      window.location.href = "index.html";
     };
+
+    document.getElementById("girisSifre").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        window.girisYap();
+      }
+    });
   </script>
 </body>
 </html>
