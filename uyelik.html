@@ -61,6 +61,7 @@
     .ust-hogwarts-bandi {
       position: relative;
       overflow: hidden;
+      background-color: #0d1114;
       border-bottom: 1px solid rgba(194, 205, 212, 0.25);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
       padding: 18px 25px;
@@ -69,6 +70,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 15px;
+      isolation: isolate;
     }
 
     @keyframes hogwartsRuzgar {
@@ -86,15 +88,15 @@
     @keyframes ruzgarCizgisi {
       0% {
         transform: translateX(-25%);
-        opacity: 0.14;
+        opacity: 0.10;
       }
       50% {
         transform: translateX(0%);
-        opacity: 0.26;
+        opacity: 0.20;
       }
       100% {
         transform: translateX(25%);
-        opacity: 0.14;
+        opacity: 0.10;
       }
     }
 
@@ -105,23 +107,17 @@
       background:
         linear-gradient(
           90deg,
-          rgba(18, 18, 18, 0.78) 0%,
-          rgba(18, 22, 26, 0.48) 50%,
-          rgba(18, 18, 18, 0.78) 100%
-        ),
-        linear-gradient(
-          180deg,
-          rgba(18, 18, 18, 0.42) 0%,
-          rgba(18, 18, 18, 0.72) 100%
+          rgba(14, 17, 20, 0.65) 0%,
+          rgba(18, 22, 26, 0.35) 50%,
+          rgba(14, 17, 20, 0.65) 100%
         ),
         url('hogwarts.jpg') center 42% / cover no-repeat;
-      filter: saturate(0.85) contrast(1.06);
+      filter: saturate(1.05) contrast(1.08) brightness(1.04);
       animation: hogwartsRuzgar 16s ease-in-out infinite;
-      z-index: 0;
+      z-index: -2;
       pointer-events: none;
     }
 
-    /* Görsel üzerinde yatay rüzgar esintisi katmanı */
     .ust-hogwarts-bandi::after {
       content: "";
       position: absolute;
@@ -129,18 +125,12 @@
       background: repeating-linear-gradient(
         102deg,
         rgba(220, 238, 250, 0) 0px,
-        rgba(220, 238, 250, 0.04) 36px,
-        rgba(220, 238, 250, 0) 90px,
-        rgba(194, 205, 212, 0.03) 140px
+        rgba(220, 238, 250, 0.03) 36px,
+        rgba(220, 238, 250, 0) 90px
       );
       animation: ruzgarCizgisi 9s linear infinite;
-      z-index: 1;
+      z-index: -1;
       pointer-events: none;
-    }
-
-    .ust-hogwarts-bandi > * {
-      position: relative;
-      z-index: 2;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -154,19 +144,28 @@
       text-decoration: none;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+      background: transparent !important;
+      border: none;
+      padding: 0;
     }
 
+    /* Siyah kutuyu tamamen yok eden harmanlama ve dairesel kırpma */
     .marka-logo {
-      width: 120px;
-      height: auto;
+      width: 112px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 50%;
       display: block;
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+      mix-blend-mode: screen;
+      background: transparent !important;
+      filter: contrast(1.15) brightness(1.08);
     }
 
     .marka-baslik {
       font-size: 36px;
       line-height: 1;
+      background: transparent !important;
     }
 
     .ust-nav {
@@ -174,19 +173,24 @@
       gap: 18px;
       align-items: center;
       flex-wrap: wrap;
+      background: transparent !important;
     }
 
     .ust-nav a {
+      background: transparent !important;
+      background-color: transparent !important;
+      padding: 0;
+      border-radius: 0;
       color: #d6dee4;
       text-decoration: none;
       font-weight: bold;
-      transition: color 0.2s ease;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
     }
 
     .ust-nav a:hover,
     .ust-nav a.aktif-sayfa {
-      color: #f2f7fa;
-      text-shadow: 0 0 8px rgba(194, 205, 212, 0.35);
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(194, 205, 212, 0.55);
     }
 
     .form-kapsayici {
@@ -327,7 +331,6 @@
   </div>
 
   <script>
-    // Hafif kar / kırağı parçacık sistemi
     (function () {
       const tuval = document.getElementById("karTuvali");
       const karButonu = document.getElementById("karButonu");

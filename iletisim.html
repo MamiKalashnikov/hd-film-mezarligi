@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script>
+    if (!localStorage.getItem("aktifKullanici")) {
+      window.location.href = "uyelik.html";
+    }
+  </script>
+
+  <meta charset="UTF-8">
+  <title>İletişim - Hd Film Mezarligi</title>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @font-face {
+      font-family: 'HPFont';
+      src: url('font/hp.TTF') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Sayfa geneline yayılan hafif kar / kırağı parçacık tuvali */
+    #karTuvali {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    /* İçerik katmanlarının kar tanelerinin üzerinde temiz kalması */
+    body > *:not(#karTuvali) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .ust-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-height: 255px;
+      padding: 20px 26px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(194, 205, 212, 0.24);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.75),
+        inset 0 0 24px rgba(194, 205, 212, 0.08);
+      text-decoration: none;
+    }
+
+    .ust-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(18, 18, 18, 0.72) 0%,
+          rgba(18, 22, 26, 0.42) 45%,
+          rgba(18, 18, 18, 0.68) 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(18, 18, 18, 0.36) 0%,
+          rgba(18, 18, 18, 0.64) 100%
+        ),
+        url('hogwarts.jpg') center 35% / 100% auto no-repeat;
+      filter: saturate(0.85) contrast(1.05) brightness(0.88);
+      z-index: 0;
+    }
+
+    .ust-bar > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-gorsel {
+      width: 230px;
+      height: auto;
+      display: block;
+      flex-shrink: 0;
+      background: transparent !important;
+      mix-blend-mode: screen;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85)) contrast(1.08);
+    }
+
+    .azkaban-yazi {
+      font-family: 'HPFont', serif;
+      color: #c2cdd4;
+      letter-spacing: 3px;
+      word-spacing: 6px;
+      text-shadow:
+        0 0 10px rgba(194, 205, 212, 0.35),
+        0 2px 3px rgba(0, 0, 0, 0.95),
+        0 6px 16px rgba(0, 0, 0, 0.95);
+    }
+
+    .hp-baslik {
+      font-size: 72px;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    .hp-alt-baslik {
+      font-size: 38px;
+      line-height: 1.2;
+      margin-top: 25px;
+      margin-bottom: 12px;
+    }
+
+    .ust-menu {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0 18px;
+      padding: 4px 12px;
+    }
+
+    .ust-menu a {
+      color: #c2cdd4;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ust-menu a:hover {
+      color: #f0f5f8;
+      background-color: rgba(194, 205, 212, 0.08);
+      border-color: rgba(194, 205, 212, 0.22);
+    }
+
+    .ust-menu a.aktif-sayfa {
+      color: #eef5f9;
+      background-color: rgba(194, 205, 212, 0.12);
+      border-color: rgba(194, 205, 212, 0.45);
+      box-shadow: 0 0 12px rgba(194, 205, 212, 0.2);
+    }
+
+    .iletisim-alani {
+      margin: 20px 12px 0;
+    }
+
+    .iletisim-ust-aciklama {
+      margin: 0 0 18px;
+      color: #aebbc3;
+      font-size: 14px;
+    }
+
+    .iletisim-ikili-kutu {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .iletisim-ikili-kutu {
+        grid-template-columns: 1fr;
+      }
+
+      .hp-baslik {
+        font-size: 46px;
+      }
+
+      .logo-gorsel {
+        width: 150px;
+      }
+    }
+
+    .iletisim-kutu {
+      background: linear-gradient(180deg, rgba(24, 29, 34, 0.94) 0%, rgba(16, 20, 24, 0.96) 100%);
+      border: 1px solid rgba(194, 205, 212, 0.22);
+      border-radius: 10px;
+      padding: 20px 22px;
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.55),
+        inset 0 0 18px rgba(194, 205, 212, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .iletisim-kutu h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .iletisim-aciklama {
+      margin: 0;
+      color: #b7c4cc;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .iletisim-girdi,
+    .iletisim-metin {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #333c42;
+      background-color: #121518;
+      color: #e6ecef;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .iletisim-metin {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .iletisim-girdi:focus,
+    .iletisim-metin:focus {
+      border-color: #9fb0ba;
+      box-shadow: 0 0 8px rgba(194, 205, 212, 0.2);
+    }
+
+    .iletisim-gonder-btn {
+      align-self: flex-start;
+      background-color: #1b2126;
+      color: #dbe4ea;
+      border: 1px solid rgba(194, 205, 212, 0.34);
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .iletisim-gonder-btn:hover:not(:disabled) {
+      background-color: #273036;
+      color: #ffffff;
+      border-color: #c2cdd4;
+    }
+
+    .iletisim-gonder-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .iletisim-durum {
+      min-height: 18px;
+      font-size: 13px;
+      color: #aebbc3;
+    }
+
+    .iletisim-durum--basarili {
+      color: #bfe0c8;
+    }
+
+    .iletisim-durum--hata {
+      color: #e4a9a9;
+    }
+
+    .alt-bolum {
+      margin-top: 44px;
+      padding: 20px 12px 12px;
+      border-top: 1px solid #333333;
+      color: #b7c2c9;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .alt-aksiyonlar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cikis-btn {
+      background: transparent;
+      color: #c2cdd4;
+      border: 1px solid #3a444b;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .cikis-btn:hover {
+      border-color: #c2cdd4;
+      color: #ffffff;
+      background-color: rgba(194, 205, 212, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="karTuvali" aria-hidden="true"></canvas>
+
+  <a href="index.html" class="ust-bar">
+    <img src="logo6.png" alt="Hd Film Mezarlığı Logosu" class="logo-gorsel">
+    <strong class="azkaban-yazi hp-baslik">Hd Film Mezarligi</strong>
+  </a>
+
+  <p class="ust-menu">
+    <a href="index.html">Ana Sayfa</a>
+    <a href="index.html#filmler">Filmler</a>
+    <a href="index.html#kategoriler">Kategoriler</a>
+    <a href="iletisim.html" class="aktif-sayfa">İletişim</a>
+    <a href="film-odasi.html">Film Odası</a>
+    <a href="arkadaslar.html" style="font-weight: bold;">Arkadaşlar</a>
+  </p>
+
+  <hr style="border-color: #333333;">
+
+  <section class="iletisim-alani" aria-label="İletişim Kutuları">
+    <h1 class="azkaban-yazi hp-alt-baslik">İletişim</h1>
+    <p class="iletisim-ust-aciklama">
+      Film veya istek önermek için sol kutuyu, kırık link ya da başka bir şey bildirmek için sağ kutuyu kullanabilirsin.
+    </p>
+
+    <div class="iletisim-ikili-kutu">
+      <!-- 1. Kutu: Film & İstek Önerisi -->
+      <form class="iletisim-kutu" data-tur="Film & İstek Önerisi">
+        <h2 class="azkaban-yazi">Film &amp; İstek Önerisi</h2>
+        <p class="iletisim-aciklama">Arşive eklenmesini istediğin filmi veya özel bir isteği yaz.</p>
+        <input
+          type="text"
+          name="film_adi"
+          class="iletisim-girdi"
+          placeholder="Film adı veya istek başlığı..."
+          required
+        >
+        <textarea
+          name="mesaj"
+          class="iletisim-metin"
+          placeholder="İstersen yıl, seri veya ek not yazabilirsin..."
+          required
+        ></textarea>
+        <button type="submit" class="iletisim-gonder-btn">Öneriyi Gönder</button>
+        <div class="iletisim-durum" aria-live="polite"></div>
+      </form>
+
+      <!-- 2. Kutu: Bize Bildir -->
+      <form class="iletisim-kutu" data-tur="Bize Bildir">
+        <h2 class="azkaban-yazi">Bize Bildir</h2>
+        <p class="iletisim-aciklama">Kırık link, görüntü/ses sorunu, oda daveti veya not bildirebilirsin.</p>
+        <input
+          type="text"
+          name="konu"
+          class="iletisim-girdi"
+          placeholder="Konu (ör. Kırık link, Film Odası, Not)..."
+          required
+        >
+        <textarea
+          name="mesaj"
+          class="iletisim-metin"
+          placeholder="Ne bildirmek istediğini kısaca yaz..."
+          required
+        ></textarea>
+        <button type="submit" class="iletisim-gonder-btn">Bildirimi Gönder</button>
+        <div class="iletisim-durum" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer class="alt-bolum">
+    <div>HD Film Mezarlığı • Kişisel &amp; Arkadaş Arşivi</div>
+    <div class="alt-aksiyonlar">
+      <button type="button" id="karButonu" class="cikis-btn">Kar Efekti: Açık</button>
+      <button type="button" id="cikisBtn" class="cikis-btn">Oturumu Kapat</button>
+    </div>
+  </footer>
+
+  <script>
+    const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+    const WEB3FORMS_ACCESS_KEY = "983d6787-6548-4deb-b78f-3254de2920c3";
+
+    document.querySelectorAll(".iletisim-kutu").forEach((form) => {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const durumEl = form.querySelector(".iletisim-durum");
+        const btnEl = form.querySelector(".iletisim-gonder-btn");
+        const tur = form.getAttribute("data-tur") || "İletişim";
+        const aktifKullanici = localStorage.getItem("aktifKullanici") || "Bilinmiyor";
+
+        durumEl.className = "iletisim-durum";
+
+        const formVerisi = new FormData(form);
+        formVerisi.append("access_key", WEB3FORMS_ACCESS_KEY);
+        formVerisi.append("kategori", tur);
+        formVerisi.append("gonderen", aktifKullanici);
+        formVerisi.append("subject", `[HD Film Mezarlığı - ${tur}] Yeni Mesaj`);
+
+        const payload = Object.fromEntries(formVerisi.entries());
+
+        btnEl.disabled = true;
+        durumEl.textContent = "Gönderiliyor...";
+
+        try {
+          const yanit = await fetch(WEB3FORMS_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const sonuc = await yanit.json();
+
+          if (!yanit.ok || !sonuc.success) {
+            throw new Error(sonuc.message || "Gönderim başarısız");
+          }
+
+          form.reset();
+          durumEl.classList.add("iletisim-durum--basarili");
+          durumEl.textContent = "Mesajın e-postaya iletildi.";
+        } catch (err) {
+          durumEl.classList.add("iletisim-durum--hata");
+          durumEl.textContent = "Gönderim sırasında bir sorun oluştu, tekrar dene.";
+        } finally {
+          btnEl.disabled = false;
+        }
+      });
+    });
+
+    document.getElementById("cikisBtn").addEventListener("click", () => {
+      localStorage.removeItem("aktifKullanici");
+      window.location.href = "uyelik.html";
+    });
+
+    // Hafif ve sade kar / kırağı parçacık sistemi
+    (function () {
+      const tuval = document.getElementById("karTuvali");
+      const karButonu = document.getElementById("karButonu");
+      if (!tuval) return;
+
+      const ctx = tuval.getContext("2d");
+      const azaltilmisHareket = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let karAktif = !azaltilmisHareket;
+      let parcaciklar = [];
+      let animasyonId = null;
+
+      function boyutlandir() {
+        tuval.width = window.innerWidth;
+        tuval.height = window.innerHeight;
+        const hedefSayi = Math.min(42, Math.max(18, Math.floor((tuval.width * tuval.height) / 38000)));
+        parcaciklar = Array.from({ length: hedefSayi }, () => yeniParcacik(true));
+      }
+
+      function yeniParcacik(rastgeleY = false) {
+        return {
+          x: Math.random() * tuval.width,
+          y: rastgeleY ? Math.random() * tuval.height : -10,
+          yaricap: 1 + Math.random() * 2,
+          hizY: 0.35 + Math.random() * 0.65,
+          salinimGenislik: 0.25 + Math.random() * 0.55,
+          salinimHizi: 0.008 + Math.random() * 0.012,
+          aci: Math.random() * Math.PI * 2,
+          opaklik: 0.22 + Math.random() * 0.42
+        };
+      }
+
+      function ciz() {
+        ctx.clearRect(0, 0, tuval.width, tuval.height);
+
+        if (!karAktif) {
+          animasyonId = null;
+          return;
+        }
+
+        for (const p of parcaciklar) {
+          p.aci += p.salinimHizi;
+          p.y += p.hizY;
+          p.x += Math.sin(p.aci) * p.salinimGenislik;
+
+          if (p.y > tuval.height + 12) {
+            Object.assign(p, yeniParcacik(false));
+          }
+          if (p.x > tuval.width + 12) p.x = -10;
+          if (p.x < -12) p.x = tuval.width + 10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.yaricap, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220, 238, 250, ${p.opaklik})`;
+          ctx.fill();
+        }
+
+        animasyonId = requestAnimationFrame(ciz);
+      }
+
+      function butonMetniniGuncelle() {
+        if (karButonu) {
+          karButonu.textContent = karAktif ? "Kar Efekti: Açık" : "Kar Efekti: Kapalı";
+        }
+      }
+
+      if (karButonu) {
+        karButonu.addEventListener("click", () => {
+          karAktif = !karAktif;
+          butonMetniniGuncelle();
+          if (karAktif && !animasyonId) {
+            ciz();
+          } else if (!karAktif) {
+            ctx.clearRect(0, 0, tuval.width, tuval.height);
+          }
+        });
+      }
+
+      window.addEventListener("resize", boyutlandir);
+      boyutlandir();
+      butonMetniniGuncelle();
+      if (karAktif) {
+        ciz();
+      }
+    })();
+  </script>
+</body>
+</html>

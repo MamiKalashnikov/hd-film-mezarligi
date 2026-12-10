@@ -10,6 +10,10 @@
     <meta charset="UTF-8">
     <title>Hd Film Mezarligi</title>
     <style>
+  html {
+    scroll-behavior: smooth;
+  }
+
   @font-face {
     font-family: 'HPFont';
     src: url('font/hp.TTF') format('truetype');
@@ -47,8 +51,9 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 18px;
-    padding: 18px 22px;
+    gap: 22px;
+    min-height: 255px;
+    padding: 20px 26px;
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid rgba(194, 205, 212, 0.24);
@@ -66,23 +71,17 @@
       linear-gradient(
         90deg,
         rgba(18, 18, 18, 0.72) 0%,
-        rgba(18, 22, 26, 0.45) 45%,
+        rgba(18, 22, 26, 0.42) 45%,
         rgba(18, 18, 18, 0.68) 100%
       ),
       linear-gradient(
         180deg,
-        rgba(18, 18, 18, 0.38) 0%,
-        rgba(18, 18, 18, 0.65) 100%
+        rgba(18, 18, 18, 0.36) 0%,
+        rgba(18, 18, 18, 0.64) 100%
       ),
-      url('hogwarts.jpg') center 42% / cover no-repeat;
-    filter: saturate(0.85) contrast(1.05);
+      url('hogwarts.jpg') center 35% / 100% auto no-repeat;
+    filter: saturate(0.85) contrast(1.05) brightness(0.88);
     z-index: 0;
-    transition: transform 0.4s ease, filter 0.4s ease;
-  }
-
-  .ust-bar:hover::before {
-    transform: scale(1.02);
-    filter: saturate(0.95) contrast(1.08);
   }
 
   .ust-bar > * {
@@ -91,11 +90,13 @@
   }
 
   .logo-gorsel {
-    width: 220px;
+    width: 230px;
     height: auto;
     display: block;
     flex-shrink: 0;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+    background: transparent !important;
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85)) contrast(1.08);
   }
 
   .azkaban-yazi {
@@ -110,7 +111,7 @@
   }
 
   .hp-baslik {
-    font-size: 62px;
+    font-size: 72px;
     line-height: 1;
     display: inline-block;
   }
@@ -126,19 +127,31 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
-    margin: 12px 0 16px;
-    padding: 0 12px;
+    gap: 14px;
+    margin: 14px 0 18px;
+    padding: 4px 12px;
   }
 
   .ust-menu a {
-    color: #d6dee4;
+    color: #c2cdd4;
     text-decoration: none;
-    transition: color 0.2s ease;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .ust-menu a:hover {
-    color: #ffffff;
+    color: #f0f5f8;
+    background-color: rgba(194, 205, 212, 0.08);
+    border-color: rgba(194, 205, 212, 0.22);
+  }
+
+  .ust-menu a.aktif-sayfa {
+    color: #eef5f9;
+    background-color: rgba(194, 205, 212, 0.12);
+    border-color: rgba(194, 205, 212, 0.45);
+    box-shadow: 0 0 12px rgba(194, 205, 212, 0.2);
   }
 
   .kontrol-satiri {
@@ -306,7 +319,7 @@
 
   .alt-bolum {
     margin-top: 40px;
-    padding: 20px 12px 0;
+    padding: 20px 12px 12px;
     border-top: 1px solid #333333;
     color: #b7c2c9;
     font-size: 14px;
@@ -351,10 +364,10 @@
     </a>
 
 <p class="ust-menu">
-    <a href="index.html">Ana Sayfa</a>
+    <a href="index.html" class="aktif-sayfa">Ana Sayfa</a>
     <a href="#filmler">Filmler</a>
     <a href="#kategoriler">Kategoriler</a>
-    <a href="#iletisim">İletişim</a>
+    <a href="iletisim.html">İletişim</a>
     <a href="film-odasi.html">Film Odası</a>
     <a href="arkadaslar.html" style="font-weight: bold;">Arkadaşlar</a>
 </p>
@@ -522,7 +535,7 @@
 
 <div id="sonucYokMesaji">Aradığınız kriterlere uygun film bulunamadı.</div>
 
-<footer id="iletisim" class="alt-bolum">
+<footer class="alt-bolum">
   <div>HD Film Mezarlığı • Kişisel &amp; Arkadaş Arşivi</div>
   <div class="alt-aksiyonlar">
     <button type="button" id="karButonu" class="cikis-btn">Kar Efekti: Açık</button>
