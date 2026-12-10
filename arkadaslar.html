@@ -271,6 +271,7 @@
       <a href="index.html#filmler">Filmler</a>
       <a href="arkadaslar.html" class="aktif-sayfa">Arkadaşlar</a>
       <a href="film-odasi.html">Film Odası</a>
+      <a href="iletisim.html">İletişim</a>
     </nav>
   </header>
 
@@ -409,18 +410,16 @@
     const aktif = (localStorage.getItem("aktifKullanici") || "").trim();
     document.getElementById("aktifKullaniciAdi").textContent = aktif;
 
-    let sonGorulmeSutunuVar = true;
-
     async function kendiSonGorulmemiGuncelle() {
-      if (!aktif || !sonGorulmeSutunuVar) return;
+      if (!aktif) return;
       const simdiIso = new Date().toISOString();
       const { error } = await supabase
         .from("uyeler")
         .update({ son_gorulme: simdiIso })
         .eq("kullanici_adi", aktif);
 
-      if (error && /son_gorulme|column/i.test(error.message || "")) {
-        sonGorulmeSutunuVar = false;
+      if (error) {
+        console.error("Son görülme güncellenemedi:", error.message);
       }
     }
 
@@ -638,27 +637,6 @@
       await arkadaslariGetir();
     };
 
-    async function uyeleriSorgula(isimler) {
-      if (sonGorulmeSutunuVar) {
-        const res = await supabase
-          .from("uyeler")
-          .select("kullanici_adi, aktif_oda_id, aktif_oda_adi, son_gorulme")
-          .in("kullanici_adi", isimler);
-
-        if (!res.error) return res.data || [];
-        if (/son_gorulme|column/i.test(res.error.message || "")) {
-          sonGorulmeSutunuVar = false;
-        }
-      }
-
-      const fallback = await supabase
-        .from("uyeler")
-        .select("kullanici_adi, aktif_oda_id, aktif_oda_adi")
-        .in("kullanici_adi", isimler);
-
-      return fallback.data || [];
-    }
-
     async function arkadaslariGetir() {
       const liste = document.getElementById("arkadasListesi");
       liste.innerHTML = "";
@@ -674,10 +652,17 @@
       }
 
       const isimler = arkadasKayitlari.map((item) => item.arkadas_kullanici);
-      const uyelerBilgi = await uyeleriSorgula(isimler);
+      const { data: uyelerBilgi, error: uyeError } = await supabase
+        .from("uyeler")
+        .select("kullanici_adi, aktif_oda_id, aktif_oda_adi, son_gorulme")
+        .in("kullanici_adi", isimler);
+
+      if (uyeError) {
+        console.error("Üye bilgileri alınamadı:", uyeError.message);
+      }
 
       const uyeHaritasi = {};
-      uyelerBilgi.forEach((u) => {
+      (uyelerBilgi || []).forEach((u) => {
         uyeHaritasi[u.kullanici_adi] = {
           odaId: u.aktif_oda_id,
           odaAdi: u.aktif_oda_adi,
@@ -761,7 +746,7 @@
     }
 
     window.addEventListener("pagehide", () => {
-      if (!aktif || !sonGorulmeSutunuVar) return;
+      if (!aktif) return;
       fetch(`${SUPABASE_URL}/rest/v1/uyeler?kullanici_adi=eq.${encodeURIComponent(aktif)}`, {
         method: "PATCH",
         keepalive: true,
