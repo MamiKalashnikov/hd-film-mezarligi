@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script>
+    if (!localStorage.getItem("aktifKullanici")) {
+      window.location.href = "uyelik.html";
+    }
+  </script>
+  <meta charset="UTF-8">
+  <title>Profilim • Hd Film Mezarligi</title>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @font-face {
+      font-family: 'HPFont';
+      src: url('font/hp.TTF') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #karTuvali {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    body > *:not(#karTuvali) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .ust-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-height: 255px;
+      padding: 20px 26px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(194, 205, 212, 0.24);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.75),
+        inset 0 0 24px rgba(194, 205, 212, 0.08);
+      text-decoration: none;
+    }
+
+    .ust-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(18, 18, 18, 0.72) 0%,
+          rgba(18, 22, 26, 0.42) 45%,
+          rgba(18, 18, 18, 0.68) 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(18, 18, 18, 0.36) 0%,
+          rgba(18, 18, 18, 0.64) 100%
+        ),
+        url('hogwarts.jpg') center 35% / 100% auto no-repeat;
+      filter: saturate(0.85) contrast(1.05) brightness(0.88);
+      z-index: 0;
+    }
+
+    .ust-bar > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-gorsel {
+      width: 230px;
+      height: auto;
+      display: block;
+      flex-shrink: 0;
+      background: transparent !important;
+      mix-blend-mode: screen;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85)) contrast(1.08);
+    }
+
+    .azkaban-yazi {
+      font-family: 'HPFont', serif;
+      color: #c2cdd4;
+      letter-spacing: 3px;
+      word-spacing: 6px;
+      text-shadow:
+        0 0 10px rgba(194, 205, 212, 0.35),
+        0 2px 3px rgba(0, 0, 0, 0.95),
+        0 6px 16px rgba(0, 0, 0, 0.95);
+    }
+
+    .hp-baslik {
+      font-size: 72px;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    .hp-alt-baslik {
+      font-size: 36px;
+      line-height: 1.2;
+      margin: 0 0 16px;
+    }
+
+    .ust-menu {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0 18px;
+      padding: 4px 12px;
+    }
+
+    .ust-menu a {
+      color: #c2cdd4;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ust-menu a:hover {
+      color: #f0f5f8;
+      background-color: rgba(194, 205, 212, 0.08);
+      border-color: rgba(194, 205, 212, 0.22);
+    }
+
+    .ust-menu a.aktif-sayfa {
+      color: #eef5f9;
+      background-color: rgba(194, 205, 212, 0.12);
+      border-color: rgba(194, 205, 212, 0.45);
+      box-shadow: 0 0 12px rgba(194, 205, 212, 0.2);
+    }
+
+    .profil-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 390px) minmax(300px, 1fr);
+      gap: 22px;
+      padding: 0 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .profil-grid {
+        grid-template-columns: 1fr;
+      }
+      .hp-baslik {
+        font-size: 46px;
+      }
+      .logo-gorsel {
+        width: 140px;
+      }
+    }
+
+    .panel-karti {
+      background-color: #171b1f;
+      border: 1px solid rgba(194, 205, 212, 0.2);
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .ozet-ust {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .avatar-sahne {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-kare {
+      width: 96px;
+      height: 96px;
+      border-radius: 10px;
+      background-color: #101418;
+      border: 2px solid #9fb0ba;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .avatar-kare img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-kare.bina-gryffindor {
+      border-color: #e0a94c;
+      box-shadow: 0 0 16px rgba(174, 34, 42, 0.5);
+    }
+
+    .avatar-kare.bina-slytherin {
+      border-color: #77d19d;
+      box-shadow: 0 0 16px rgba(34, 122, 74, 0.5);
+    }
+
+    .avatar-kare.bina-ravenclaw {
+      border-color: #7cb4eb;
+      box-shadow: 0 0 16px rgba(45, 95, 168, 0.5);
+    }
+
+    .avatar-kare.bina-hufflepuff {
+      border-color: #f0c85a;
+      box-shadow: 0 0 16px rgba(212, 166, 38, 0.45);
+    }
+
+    .png-cerceve-katman {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 3;
+      display: none;
+    }
+
+    .png-cerceve-katman.aktif {
+      display: block;
+    }
+
+    .bina-rozet {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.4px;
+      border: 1px solid rgba(194, 205, 212, 0.35);
+      background-color: rgba(194, 205, 212, 0.1);
+      color: #e6ecef;
+    }
+
+    .bina-rozet img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .rol-rozet {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background-color: rgba(208, 234, 252, 0.14);
+      border: 1px solid rgba(208, 234, 252, 0.5);
+      color: #eaf6ff;
+    }
+
+    .kazanilan-roller-kutu {
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #2b333a;
+      text-align: left;
+    }
+
+    .kazanilan-roller-baslik {
+      font-size: 12px;
+      font-weight: bold;
+      color: #c2cdd4;
+      margin-bottom: 8px;
+    }
+
+    .kazanilan-roller-liste {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rol-hap {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(184, 216, 236, 0.4);
+      background-color: rgba(39, 52, 61, 0.75);
+      color: #e7f3fa;
+    }
+
+    .rol-hap.kilitli {
+      opacity: 0.38;
+      border-style: dashed;
+      background-color: rgba(17, 21, 24, 0.5);
+      color: #93a3ae;
+    }
+
+    .aktiflik-kutu {
+      width: 100%;
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 1px solid #2b333a;
+      text-align: left;
+    }
+
+    .ilerleme-bar {
+      width: 100%;
+      height: 10px;
+      background-color: #101417;
+      border: 1px solid #2d363e;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .ilerleme-doluluk {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7fa2b8, #d8eefc);
+      transition: width 0.35s ease;
+    }
+
+    .form-grup {
+      margin-bottom: 18px;
+    }
+
+    .form-grup label {
+      display: block;
+      margin-bottom: 7px;
+      color: #c2cdd4;
+      font-size: 14px;
+    }
+
+    .girdi-alan {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #333c42;
+      background-color: #111518;
+      color: #eef4f8;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .girdi-alan:focus {
+      border-color: #9fb0ba;
+    }
+
+    .bina-secenekleri {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .bina-btn {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #333c42;
+      background-color: #121619;
+      color: #d6dfe5;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .bina-btn img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .bina-btn:hover {
+      border-color: #8fa2ae;
+      transform: translateY(-1px);
+    }
+
+    .bina-btn.secili {
+      background-color: #243038;
+      border-color: #d4e8f5;
+      color: #ffffff;
+    }
+
+    .cerceve-secenekleri {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 10px;
+    }
+
+    .cerceve-btn {
+      min-height: 82px;
+      border-radius: 8px;
+      border: 1px solid #333c42;
+      background-color: #111518;
+      color: #c2cdd4;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 4px;
+      transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .cerceve-btn img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .cerceve-btn .puan-etiket {
+      font-size: 10px;
+      color: #96a8b3;
+    }
+
+    .cerceve-btn:hover:not(.kilitli),
+    .cerceve-btn.secili:not(.kilitli) {
+      border-color: #d4e8f5;
+      background-color: #243038;
+      color: #ffffff;
+    }
+
+    .cerceve-btn.kilitli {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+
+    .hazir-avatarlar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hazir-avatar-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      border: 1px solid #333c42;
+      background-color: #111518;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      overflow: hidden;
+    }
+
+    .hazir-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hazir-avatar-btn:hover,
+    .hazir-avatar-btn.secili {
+      border-color: #d4e8f5;
+      background-color: #243038;
+    }
+
+    .bicimlendirme-kutusu {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 8px;
+      background-color: #121619;
+      border: 1px solid #2b343b;
+    }
+
+    .bicimlendirme-kutusu.aktif {
+      display: block;
+    }
+
+    .bicimlendirme-icerik {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #kirpmaTuvali {
+      width: 160px;
+      height: 160px;
+      border-radius: 10px;
+      border: 1.5px solid #8fa2ae;
+      background-color: #0c0f12;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    #kirpmaTuvali:active {
+      cursor: grabbing;
+    }
+
+    .ayar-satirlari {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ayar-satiri label {
+      font-size: 12px;
+      color: #b7c4cc;
+      margin-bottom: 4px;
+    }
+
+    .ayar-satiri input[type="range"] {
+      width: 100%;
+      accent-color: #9fc2d8;
+    }
+
+    .aksiyon-satiri {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .kaydet-btn {
+      background-color: #27343d;
+      color: #f0f6fa;
+      border: 1px solid #9ab0be;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .kaydet-btn:hover {
+      background-color: #344551;
+    }
+
+    .durum-mesaji {
+      font-size: 13px;
+      color: #b8d8ec;
+      min-height: 18px;
+    }
+
+    .alt-bolum {
+      margin-top: 40px;
+      padding: 20px 12px 12px;
+      border-top: 1px solid #333333;
+      color: #b7c2c9;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .alt-aksiyonlar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cikis-btn {
+      background: transparent;
+      color: #c2cdd4;
+      border: 1px solid #3a444b;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .cikis-btn:hover {
+      border-color: #c2cdd4;
+      color: #ffffff;
+      background-color: rgba(194, 205, 212, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="karTuvali" aria-hidden="true"></canvas>
+
+  <a href="index.html" class="ust-bar">
+    <img src="logo6.png" alt="Hd Film Mezarlığı Logosu" class="logo-gorsel">
+    <strong class="azkaban-yazi hp-baslik">Hd Film Mezarligi</strong>
+  </a>
+
+  <p class="ust-menu">
+    <a href="index.html">Ana Sayfa</a>
+    <a href="index.html#filmler">Filmler</a>
+    <a href="index.html#kategoriler">Kategoriler</a>
+    <a href="iletisim.html">İletişim</a>
+    <a href="film-odasi.html">Film Odası</a>
+    <a href="arkadaslar.html" style="font-weight: bold;">Arkadaşlar</a>
+    <a href="profilim.html" class="aktif-sayfa">Profilim</a>
+  </p>
+
+  <div class="profil-grid">
+    <section class="panel-karti ozet-ust">
+      <div class="avatar-sahne">
+        <div id="avatarKare" class="avatar-kare">
+          <div id="avatarIc">⚡</div>
+        </div>
+        <img id="pngCerceveKatman" class="png-cerceve-katman" alt="Profil Çerçevesi">
+      </div>
+
+      <div>
+        <h2 id="ozetKullaniciAdi" style="margin: 0 0 6px; color: #f0f5f8;">Kullanıcı</h2>
+        <div id="ozetHesapBilgi" style="font-size: 12px; color: #8fa0aa;"></div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+        <span id="ozetBinaRozet" class="bina-rozet">Bina Seçilmedi</span>
+        <span id="ozetRolRozet" class="rol-rozet">⚔️ Azkaban Sürgünü</span>
+      </div>
+
+      <div class="kazanilan-roller-kutu">
+        <div class="kazanilan-roller-baslik">Aldığın Tüm Roller</div>
+        <div id="kazanilanRollerListe" class="kazanilan-roller-liste"></div>
+      </div>
+
+      <div class="aktiflik-kutu">
+        <div style="display: flex; justify-content: space-between; font-size: 13px;">
+          <span>Aktiflik Puanı</span>
+          <strong id="aktiflikDeger">0 / 50</strong>
+        </div>
+        <div class="ilerleme-bar">
+          <div id="aktiflikBar" class="ilerleme-doluluk"></div>
+        </div>
+        <div id="cerceveAciklama" style="margin-top: 8px; font-size: 12px; color: #9fb0ba;">
+          Her 50 aktiflik puanında yeni çerçeve ve rütbe açılır.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-karti">
+      <h1 class="azkaban-yazi hp-alt-baslik">Profilim</h1>
+
+      <div class="form-grup">
+        <label for="gorunenAdInput">Görünen Kullanıcı Adı</label>
+        <input type="text" id="gorunenAdInput" class="girdi-alan" maxlength="28" placeholder="Kullanıcı adını yaz...">
+      </div>
+
+      <div class="form-grup">
+        <label>Hogwarts Binası &amp; Arması</label>
+        <div class="bina-secenekleri" id="binaSecenekleri">
+          <button type="button" class="bina-btn" data-bina="gryffindor">
+            <img src="gryffindor.png" alt="Gryffindor" onerror="this.style.display='none'">
+            <span>Gryffindor</span>
+          </button>
+          <button type="button" class="bina-btn" data-bina="slytherin">
+            <img src="slytherin.png" alt="Slytherin" onerror="this.style.display='none'">
+            <span>Slytherin</span>
+          </button>
+          <button type="button" class="bina-btn" data-bina="ravenclaw">
+            <img src="ravenclaw.png" alt="Ravenclaw" onerror="this.style.display='none'">
+            <span>Ravenclaw</span>
+          </button>
+          <button type="button" class="bina-btn" data-bina="hufflepuff">
+            <img src="hufflepuff.png" alt="Hufflepuff" onerror="this.style.display='none'">
+            <span>Hufflepuff</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-grup">
+        <label>Kare Avatar Çerçevesi (Her 50 Puanda Yeni Çerçeve &amp; Rütbe)</label>
+        <div class="cerceve-secenekleri" id="cerceveSecenekleri">
+          <button type="button" class="cerceve-btn" data-cerceve="" data-gerekli="0">
+            <span>Yok</span>
+            <span class="puan-etiket">0+ puan</span>
+          </button>
+          <button type="button" class="cerceve-btn kilitli" data-cerceve="christmas2avt.png" data-gerekli="50" data-isim="Çan" title="50 puanda açılır • Azkaban Başçavuşu">
+            <img src="christmas2avt.png" alt="Yılbaşı Çanı">
+            <span>🔒 Çan</span>
+            <span class="puan-etiket">50+ puan</span>
+          </button>
+          <button type="button" class="cerceve-btn kilitli" data-cerceve="sakuraavt.png" data-gerekli="100" data-isim="Sakura" title="100 puanda açılır • Büyü Astsubayı">
+            <img src="sakuraavt.png" alt="Sakura">
+            <span>🔒 Sakura</span>
+            <span class="puan-etiket">100+ puan</span>
+          </button>
+          <button type="button" class="cerceve-btn kilitli" data-cerceve="singavt.png" data-gerekli="150" data-isim="Melodi" title="150 puanda açılır • Karanlık Sanatlar Yüzbaşısı">
+            <img src="singavt.png" alt="Melodi">
+            <span>🔒 Melodi</span>
+            <span class="puan-etiket">150+ puan</span>
+          </button>
+          <button type="button" class="cerceve-btn kilitli" data-cerceve="christmasavt.png" data-gerekli="200" data-isim="Kış" title="200 puanda açılır • Büyü İlimler Binbaşısı">
+            <img src="christmasavt.png" alt="Kardan Adam">
+            <span>🔒 Kış</span>
+            <span class="puan-etiket">200+ puan</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-grup">
+        <label>Hazır Kare Avatar / Arma Seç</label>
+        <div class="hazir-avatarlar" id="hazirAvatarlar">
+          <button type="button" class="hazir-avatar-btn" data-tip="resim" data-deger="gryffindor.png" title="Gryffindor">
+            <img src="gryffindor.png" alt="Gryffindor">
+          </button>
+          <button type="button" class="hazir-avatar-btn" data-tip="resim" data-deger="slytherin.png" title="Slytherin">
+            <img src="slytherin.png" alt="Slytherin">
+          </button>
+          <button type="button" class="hazir-avatar-btn" data-tip="resim" data-deger="ravenclaw.png" title="Ravenclaw">
+            <img src="ravenclaw.png" alt="Ravenclaw">
+          </button>
+          <button type="button" class="hazir-avatar-btn" data-tip="resim" data-deger="hufflepuff.png" title="Hufflepuff">
+            <img src="hufflepuff.png" alt="Hufflepuff">
+          </button>
+          <button type="button" class="hazir-avatar-btn" data-tip="emoji" data-deger="⚡">⚡</button>
+          <button type="button" class="hazir-avatar-btn" data-tip="emoji" data-deger="🦉">🦉</button>
+          <button type="button" class="hazir-avatar-btn" data-tip="emoji" data-deger="🪄">🪄</button>
+          <button type="button" class="hazir-avatar-btn" data-tip="emoji" data-deger="❄️">❄️</button>
+        </div>
+      </div>
+
+      <div class="form-grup">
+        <label for="fotoYukleInput">Veya Fotoğraf Yükleyip Kare Olarak Biçimlendir</label>
+        <input type="file" id="fotoYukleInput" accept="image/*" class="girdi-alan">
+
+        <div id="bicimlendirmeKutusu" class="bicimlendirme-kutusu">
+          <div class="bicimlendirme-icerik">
+            <canvas id="kirpmaTuvali" width="160" height="160"></canvas>
+            <div class="ayar-satirlari">
+              <div class="ayar-satiri">
+                <label for="zoomAyar">Yakınlaştırma (Zoom): <span id="zoomDeger">100%</span></label>
+                <input type="range" id="zoomAyar" min="100" max="250" value="100">
+              </div>
+              <div class="ayar-satiri">
+                <label for="yatayAyar">Yatay Kaydırma</label>
+                <input type="range" id="yatayAyar" min="-100" max="100" value="0">
+              </div>
+              <div class="ayar-satiri">
+                <label for="dikeyAyar">Dikey Kaydırma</label>
+                <input type="range" id="dikeyAyar" min="-100" max="100" value="0">
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="bicimUygulaBtn" class="kaydet-btn" style="padding: 7px 12px; font-size: 12px;">Kareyi Uygula</button>
+                <button type="button" id="bicimSifirlaBtn" class="cikis-btn" style="padding: 7px 12px; font-size: 12px;">Sıfırla</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aksiyon-satiri">
+        <button type="button" id="kaydetProfilBtn" class="kaydet-btn">Değişiklikleri Kaydet</button>
+        <span id="profilDurumMesaji" class="durum-mesaji"></span>
+      </div>
+    </section>
+  </div>
+
+  <audio id="arkaPlanSes" src="ses/arkaplan.mp3" loop preload="auto"></audio>
+
+  <footer class="alt-bolum">
+    <div>HD Film Mezarlığı • Kişisel &amp; Arkadaş Arşivi</div>
+    <div class="alt-aksiyonlar">
+      <button type="button" id="sesButonu" class="cikis-btn">Arka Plan Sesi: Kapalı</button>
+      <button type="button" id="karButonu" class="cikis-btn">Kar Efekti: Açık</button>
+      <button type="button" id="cikisBtn" class="cikis-btn">Oturumu Kapat</button>
+    </div>
+  </footer>
+
+  <script>
+    const BINA_BILGILERI = {
+      gryffindor: { ad: "Gryffindor", arma: "gryffindor.png", sinif: "bina-gryffindor" },
+      slytherin:  { ad: "Slytherin",  arma: "slytherin.png",  sinif: "bina-slytherin" },
+      ravenclaw:  { ad: "Ravenclaw",  arma: "ravenclaw.png",  sinif: "bina-ravenclaw" },
+      hufflepuff: { ad: "Hufflepuff", arma: "hufflepuff.png", sinif: "bina-hufflepuff" }
+    };
+
+    const RUTBE_KADEMELERI = [
+      { minPuan: 0,   rol: "Azkaban Sürgünü" },
+      { minPuan: 50,  rol: "Azkaban Başçavuşu" },
+      { minPuan: 100, rol: "Büyü Astsubayı" },
+      { minPuan: 150, rol: "Karanlık Sanatlar Yüzbaşısı" },
+      { minPuan: 200, rol: "Büyü İlimler Binbaşısı" },
+      { minPuan: 250, rol: "Aritmansi Yarbayı" },
+      { minPuan: 300, rol: "Azkaban Albayı" },
+      { minPuan: 350, rol: "Melez Prens" },
+      { minPuan: 400, rol: "Anafartalar Büyücüsü" }
+    ];
+
+    const CERCEVE_GEREKSINIMLERI = {
+      "": 0,
+      "christmas2avt.png": 50,
+      "sakuraavt.png": 100,
+      "singavt.png": 150,
+      "christmasavt.png": 200
+    };
+
+    function aktifRutbeGetir(puan) {
+      const sayi = Number(puan || 0);
+      let aktif = RUTBE_KADEMELERI[0];
+      for (const kademe of RUTBE_KADEMELERI) {
+        if (sayi >= kademe.minPuan) {
+          aktif = kademe;
+        }
+      }
+      return aktif;
+    }
+
+    function cerceveGerekliPuan(dosya) {
+      if (!dosya) return 0;
+      return CERCEVE_GEREKSINIMLERI[dosya] ?? 999999;
+    }
+
+    const hamKullanici = localStorage.getItem("aktifKullanici") || "misafir";
+    const anahtar = "profilDetay_" + hamKullanici;
+
+    function profilOku() {
+      const varsayilan = {
+        gorunenAd: hamKullanici,
+        bina: "ravenclaw",
+        avatarTip: "resim",
+        avatarDeger: "ravenclaw.png",
+        cerceve: "",
+        aktiflik: 5
+      };
+
+      try {
+        const kayitli = JSON.parse(localStorage.getItem(anahtar) || "null");
+        return { ...varsayilan, ...(kayitli || {}) };
+      } catch {
+        return varsayilan;
+      }
+    }
+
+    function profilYaz(veri) {
+      localStorage.setItem(anahtar, JSON.stringify(veri));
+    }
+
+    let kayitliProfil = profilOku();
+    let taslakProfil = { ...kayitliProfil };
+
+    const gorunenAdInput = document.getElementById("gorunenAdInput");
+    const fotoYukleInput = document.getElementById("fotoYukleInput");
+    const kaydetProfilBtn = document.getElementById("kaydetProfilBtn");
+    const profilDurumMesaji = document.getElementById("profilDurumMesaji");
+
+    const avatarKare = document.getElementById("avatarKare");
+    const avatarIc = document.getElementById("avatarIc");
+    const pngCerceveKatman = document.getElementById("pngCerceveKatman");
+    const ozetKullaniciAdi = document.getElementById("ozetKullaniciAdi");
+    const ozetHesapBilgi = document.getElementById("ozetHesapBilgi");
+    const ozetBinaRozet = document.getElementById("ozetBinaRozet");
+    const ozetRolRozet = document.getElementById("ozetRolRozet");
+    const kazanilanRollerListe = document.getElementById("kazanilanRollerListe");
+    const aktiflikDeger = document.getElementById("aktiflikDeger");
+    const aktiflikBar = document.getElementById("aktiflikBar");
+    const cerceveAciklama = document.getElementById("cerceveAciklama");
+
+    const bicimlendirmeKutusu = document.getElementById("bicimlendirmeKutusu");
+    const kirpmaTuvali = document.getElementById("kirpmaTuvali");
+    const kirpmaCtx = kirpmaTuvali.getContext("2d");
+    const zoomAyar = document.getElementById("zoomAyar");
+    const yatayAyar = document.getElementById("yatayAyar");
+    const dikeyAyar = document.getElementById("dikeyAyar");
+    const zoomDeger = document.getElementById("zoomDeger");
+    const bicimUygulaBtn = document.getElementById("bicimUygulaBtn");
+    const bicimSifirlaBtn = document.getElementById("bicimSifirlaBtn");
+
+    let kaynakResim = null;
+    let surukleniyor = false;
+    let sonFareX = 0;
+    let sonFareY = 0;
+
+    function kirpmaTuvaliniCiz() {
+      if (!kaynakResim) return;
+      const boyut = kirpmaTuvali.width;
+      const olcek = Number(zoomAyar.value) / 100;
+      const maxKayma = boyut * 0.45 * (olcek - 0.85);
+      const offsetX = (Number(yatayAyar.value) / 100) * Math.max(20, maxKayma);
+      const offsetY = (Number(dikeyAyar.value) / 100) * Math.max(20, maxKayma);
+
+      zoomDeger.textContent = `${zoomAyar.value}%`;
+      kirpmaCtx.clearRect(0, 0, boyut, boyut);
+      kirpmaCtx.fillStyle = "#0c0f12";
+      kirpmaCtx.fillRect(0, 0, boyut, boyut);
+
+      const oran = Math.max(boyut / kaynakResim.width, boyut / kaynakResim.height) * olcek;
+      const cizGenislik = kaynakResim.width * oran;
+      const cizYukseklik = kaynakResim.height * oran;
+      const x = (boyut - cizGenislik) / 2 + offsetX;
+      const y = (boyut - cizYukseklik) / 2 + offsetY;
+
+      kirpmaCtx.drawImage(kaynakResim, x, y, cizGenislik, cizYukseklik);
+    }
+
+    function bicimlendirilmisKareVerisiAl() {
+      const ciktiTuval = document.createElement("canvas");
+      ciktiTuval.width = 240;
+      ciktiTuval.height = 240;
+      const ctx = ciktiTuval.getContext("2d");
+      ctx.drawImage(kirpmaTuvali, 0, 0, 240, 240);
+      return ciktiTuval.toDataURL("image/jpeg", 0.86);
+    }
+
+    function kazanilanRolleriCiz(puan) {
+      kazanilanRollerListe.innerHTML = "";
+      RUTBE_KADEMELERI.forEach((kademe) => {
+        const acik = puan >= kademe.minPuan;
+        const hap = document.createElement("span");
+        hap.className = "rol-hap" + (acik ? "" : " kilitli");
+        hap.textContent = acik ? `✓ ${kademe.rol}` : `🔒 ${kademe.rol} (${kademe.minPuan})`;
+        kazanilanRollerListe.appendChild(hap);
+      });
+    }
+
+    function arayuzuGuncelle() {
+      if (document.activeElement !== gorunenAdInput) {
+        gorunenAdInput.value = taslakProfil.gorunenAd || hamKullanici;
+      }
+      ozetKullaniciAdi.textContent = taslakProfil.gorunenAd || hamKullanici;
+      ozetHesapBilgi.textContent = "Hesap: " + hamKullanici;
+
+      if ((taslakProfil.avatarTip === "foto" || taslakProfil.avatarTip === "resim") && taslakProfil.avatarDeger) {
+        avatarIc.innerHTML = `<img src="${taslakProfil.avatarDeger}" alt="Profil Görseli">`;
+      } else {
+        avatarIc.textContent = taslakProfil.avatarDeger || "⚡";
+      }
+
+      const puan = Number(taslakProfil.aktiflik || 0);
+      const aktifRutbe = aktifRutbeGetir(puan);
+      taslakProfil.rol = aktifRutbe.rol;
+
+      if (puan < cerceveGerekliPuan(taslakProfil.cerceve)) {
+        taslakProfil.cerceve = "";
+      }
+
+      if (taslakProfil.cerceve) {
+        pngCerceveKatman.src = taslakProfil.cerceve;
+        pngCerceveKatman.classList.add("aktif");
+      } else {
+        pngCerceveKatman.removeAttribute("src");
+        pngCerceveKatman.classList.remove("aktif");
+      }
+
+      ozetRolRozet.textContent = "⚔️ " + aktifRutbe.rol;
+      kazanilanRolleriCiz(puan);
+
+      document.querySelectorAll(".cerceve-btn").forEach((btn) => {
+        const deger = btn.getAttribute("data-cerceve") || "";
+        const gerekli = Number(btn.getAttribute("data-gerekli") || 0);
+        const kilitli = puan < gerekli;
+
+        btn.classList.toggle("kilitli", kilitli);
+        btn.disabled = kilitli;
+        btn.classList.toggle("secili", !kilitli && deger === (taslakProfil.cerceve || ""));
+
+        const isim = btn.getAttribute("data-isim");
+        if (isim) {
+          const etiketSpan = btn.querySelector("span:not(.puan-etiket)");
+          if (etiketSpan) {
+            etiketSpan.textContent = kilitli ? `🔒 ${isim}` : isim;
+          }
+        }
+      });
+
+      document.querySelectorAll(".hazir-avatar-btn").forEach((btn) => {
+        const eslesiyor =
+          btn.getAttribute("data-tip") === taslakProfil.avatarTip &&
+          btn.getAttribute("data-deger") === taslakProfil.avatarDeger;
+        btn.classList.toggle("secili", eslesiyor);
+      });
+
+      const binaBilgi = BINA_BILGILERI[taslakProfil.bina];
+      avatarKare.className = "avatar-kare";
+      if (binaBilgi) {
+        avatarKare.classList.add(binaBilgi.sinif);
+        ozetBinaRozet.innerHTML = `<img src="${binaBilgi.arma}" alt="${binaBilgi.ad}" onerror="this.style.display='none'"><span>${binaBilgi.ad}</span>`;
+      } else {
+        ozetBinaRozet.textContent = "Bina Seçilmedi";
+      }
+
+      document.querySelectorAll(".bina-btn").forEach((btn) => {
+        btn.classList.toggle("secili", btn.getAttribute("data-bina") === taslakProfil.bina);
+      });
+
+      const sonrakiKademe = RUTBE_KADEMELERI.find((k) => k.minPuan > puan);
+      if (sonrakiKademe) {
+        const oncekiEsik = aktifRutbe.minPuan;
+        const aralik = sonrakiKademe.minPuan - oncekiEsik;
+        const ilerleme = Math.max(0, Math.min(100, Math.round(((puan - oncekiEsik) / aralik) * 100)));
+        aktiflikDeger.textContent = `${puan} / ${sonrakiKademe.minPuan}`;
+        aktiflikBar.style.width = `${ilerleme}%`;
+        const kalan = sonrakiKademe.minPuan - puan;
+        cerceveAciklama.textContent = `Sonraki rütbe ("${sonrakiKademe.rol}") için ${kalan} puan daha gerekiyor.`;
+      } else {
+        aktiflikDeger.textContent = `${puan} puan (En Üst Rütbe)`;
+        aktiflikBar.style.width = "100%";
+        cerceveAciklama.textContent = "Tüm rütbelerin ve çerçevelerin kilidi açık!";
+      }
+    }
+
+    gorunenAdInput.addEventListener("input", () => {
+      taslakProfil.gorunenAd = gorunenAdInput.value;
+      ozetKullaniciAdi.textContent = taslakProfil.gorunenAd.trim() || hamKullanici;
+      profilDurumMesaji.textContent = "Kaydedilmemiş değişiklikler var.";
+    });
+
+    document.querySelectorAll(".bina-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        taslakProfil.bina = btn.getAttribute("data-bina");
+        arayuzuGuncelle();
+        profilDurumMesaji.textContent = "Kaydedilmemiş değişiklikler var.";
+      });
+    });
+
+    document.querySelectorAll(".cerceve-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled || btn.classList.contains("kilitli")) return;
+        taslakProfil.cerceve = btn.getAttribute("data-cerceve") || "";
+        arayuzuGuncelle();
+        profilDurumMesaji.textContent = "Kaydedilmemiş değişiklikler var.";
+      });
+    });
+
+    document.querySelectorAll(".hazir-avatar-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        taslakProfil.avatarTip = btn.getAttribute("data-tip") || "emoji";
+        taslakProfil.avatarDeger = btn.getAttribute("data-deger") || "⚡";
+        arayuzuGuncelle();
+        profilDurumMesaji.textContent = "Kaydedilmemiş değişiklikler var.";
+      });
+    });
+
+    fotoYukleInput.addEventListener("change", (e) => {
+      const dosya = e.target.files && e.target.files[0];
+      if (!dosya) return;
+
+      const okuyucu = new FileReader();
+      okuyucu.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          kaynakResim = img;
+          zoomAyar.value = 100;
+          yatayAyar.value = 0;
+          dikeyAyar.value = 0;
+          bicimlendirmeKutusu.classList.add("aktif");
+          kirpmaTuvaliniCiz();
+          profilDurumMesaji.textContent = "Fotoğrafı hizalayıp 'Kareyi Uygula' ve 'Değişiklikleri Kaydet'e bas.";
+        };
+        img.src = okuyucu.result;
+      };
+      okuyucu.readAsDataURL(dosya);
+    });
+
+    [zoomAyar, yatayAyar, dikeyAyar].forEach((input) => {
+      input.addEventListener("input", kirpmaTuvaliniCiz);
+    });
+
+    kirpmaTuvali.addEventListener("pointerdown", (e) => {
+      if (!kaynakResim) return;
+      surukleniyor = true;
+      sonFareX = e.clientX;
+      sonFareY = e.clientY;
+      kirpmaTuvali.setPointerCapture(e.pointerId);
+    });
+
+    kirpmaTuvali.addEventListener("pointermove", (e) => {
+      if (!surukleniyor || !kaynakResim) return;
+      const dx = e.clientX - sonFareX;
+      const dy = e.clientY - sonFareY;
+      sonFareX = e.clientX;
+      sonFareY = e.clientY;
+
+      yatayAyar.value = Math.max(-100, Math.min(100, Number(yatayAyar.value) + dx * 1.1));
+      dikeyAyar.value = Math.max(-100, Math.min(100, Number(dikeyAyar.value) + dy * 1.1));
+      kirpmaTuvaliniCiz();
+    });
+
+    kirpmaTuvali.addEventListener("pointerup", () => {
+      surukleniyor = false;
+    });
+
+    bicimSifirlaBtn.addEventListener("click", () => {
+      zoomAyar.value = 100;
+      yatayAyar.value = 0;
+      dikeyAyar.value = 0;
+      kirpmaTuvaliniCiz();
+    });
+
+    bicimUygulaBtn.addEventListener("click", () => {
+      if (!kaynakResim) return;
+      taslakProfil.avatarTip = "foto";
+      taslakProfil.avatarDeger = bicimlendirilmisKareVerisiAl();
+      arayuzuGuncelle();
+      profilDurumMesaji.textContent = "Kare önizleme güncellendi; kalıcı olması için kaydet.";
+    });
+
+    kaydetProfilBtn.addEventListener("click", () => {
+      if (kaynakResim && bicimlendirmeKutusu.classList.contains("aktif")) {
+        taslakProfil.avatarTip = "foto";
+        taslakProfil.avatarDeger = bicimlendirilmisKareVerisiAl();
+      }
+      const yeniAd = gorunenAdInput.value.trim();
+      taslakProfil.gorunenAd = yeniAd || hamKullanici;
+      taslakProfil.rol = aktifRutbeGetir(taslakProfil.aktiflik).rol;
+
+      kayitliProfil = { ...taslakProfil };
+      profilYaz(kayitliProfil);
+      arayuzuGuncelle();
+      profilDurumMesaji.textContent = "Değişiklikler kaydedildi.";
+    });
+
+    document.getElementById("cikisBtn").addEventListener("click", () => {
+      localStorage.removeItem("aktifKullanici");
+      window.location.href = "uyelik.html";
+    });
+
+    arayuzuGuncelle();
+
+    // Arka plan sesi
+    (function () {
+      const ses = document.getElementById("arkaPlanSes");
+      const sesButonu = document.getElementById("sesButonu");
+      if (!ses || !sesButonu) return;
+
+      ses.volume = 0.12;
+
+      function sesButonuGuncelle() {
+        sesButonu.textContent = ses.paused
+          ? "Arka Plan Sesi: Kapalı"
+          : "Arka Plan Sesi: Açık";
+      }
+
+      sesButonu.addEventListener("click", async () => {
+        if (ses.paused) {
+          try {
+            await ses.play();
+          } catch (err) {
+            console.warn("Arka plan sesi oynatılamadı:", err);
+          }
+        } else {
+          ses.pause();
+        }
+        sesButonuGuncelle();
+      });
+
+      document.addEventListener("play", (e) => {
+        if (e.target && e.target.tagName === "VIDEO" && !ses.paused) {
+          ses.pause();
+          sesButonuGuncelle();
+        }
+      }, true);
+
+      sesButonuGuncelle();
+    })();
+
+    // Hafif kar efekti
+    (function () {
+      const tuval = document.getElementById("karTuvali");
+      const karButonu = document.getElementById("karButonu");
+      if (!tuval) return;
+
+      const ctx = tuval.getContext("2d");
+      const azaltilmisHareket = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let karAktif = !azaltilmisHareket;
+      let parcaciklar = [];
+      let animasyonId = null;
+
+      function boyutlandir() {
+        tuval.width = window.innerWidth;
+        tuval.height = window.innerHeight;
+        const hedefSayi = Math.min(42, Math.max(18, Math.floor((tuval.width * tuval.height) / 38000)));
+        parcaciklar = Array.from({ length: hedefSayi }, () => yeniParcacik(true));
+      }
+
+      function yeniParcacik(rastgeleY = false) {
+        return {
+          x: Math.random() * tuval.width,
+          y: rastgeleY ? Math.random() * tuval.height : -10,
+          yaricap: 1 + Math.random() * 2,
+          hizY: 0.35 + Math.random() * 0.65,
+          salinimGenislik: 0.25 + Math.random() * 0.55,
+          salinimHizi: 0.008 + Math.random() * 0.012,
+          aci: Math.random() * Math.PI * 2,
+          opaklik: 0.22 + Math.random() * 0.42
+        };
+      }
+
+      function ciz() {
+        ctx.clearRect(0, 0, tuval.width, tuval.height);
+        if (!karAktif) {
+          animasyonId = null;
+          return;
+        }
+        for (const p of parcaciklar) {
+          p.aci += p.salinimHizi;
+          p.y += p.hizY;
+          p.x += Math.sin(p.aci) * p.salinimGenislik;
+          if (p.y > tuval.height + 12) Object.assign(p, yeniParcacik(false));
+          if (p.x > tuval.width + 12) p.x = -10;
+          if (p.x < -12) p.x = tuval.width + 10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.yaricap, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220, 238, 250, ${p.opaklik})`;
+          ctx.fill();
+        }
+        animasyonId = requestAnimationFrame(ciz);
+      }
+
+      function butonMetniniGuncelle() {
+        if (karButonu) {
+          karButonu.textContent = karAktif ? "Kar Efekti: Açık" : "Kar Efekti: Kapalı";
+        }
+      }
+
+      if (karButonu) {
+        karButonu.addEventListener("click", () => {
+          karAktif = !karAktif;
+          butonMetniniGuncelle();
+          if (karAktif && !animasyonId) ciz();
+          else if (!karAktif) ctx.clearRect(0, 0, tuval.width, tuval.height);
+        });
+      }
+
+      window.addEventListener("resize", boyutlandir);
+      boyutlandir();
+      butonMetniniGuncelle();
+      if (karAktif) ciz();
+    })();
+  </script>
+</body>
+</html>
